@@ -7,6 +7,11 @@ go with kernoid's – the apps 0.2.0 belong to kernoid 0.2.0.
 
 ## [Unreleased]
 
+## [0.8.0] – 2026-12-16
+
+Belongs to kernoid 0.8.0. The app is built on kernoid's app kit 0.8.0; the kit's Flutter packages are unchanged apart
+from their version, and the app does not yet use the foundation's new offline spaces. Nothing to change for users.
+
 ## [0.7.0] – 2026-11-26
 
 Belongs to kernoid 0.7.0. The app is built on kernoid's app kit 0.7.0; its Rust library now comes from the kit's
