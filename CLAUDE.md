@@ -52,7 +52,8 @@ layout and the checks.
   menus and choices (`showKDialog`, `KDialog`, `showKMenu`, `KMenuButton`, `KSelect`), date and time
   (`showKDatePicker`, `showKTimePicker`, `KTime`) and the controls (`KButton`, `KIconButton`, `KSwitch`, `KCheckbox`,
   `KRadioRow`, `KToggleRow`, `KChip`, `KSpinner`, `KProgressBar`, `KTooltip`, `KRefresh`, `KTappable`, …). Icons are
-  Lucide (`lucide_icons_flutter`), text IBM Plex. Something new that is seen goes into `kernoid_ui`. A dependency that
+  Lucide's, as `kernoid_ui`'s own font (`KIcons`, only those used – a new one through the kit's
+  `kernoid_ui/tool/icons.py`), text IBM Plex. Something new that is seen goes into `kernoid_ui`. A dependency that
   brings Material is replaced where it can be (PDFs: `pdfrx_engine` instead of `pdfrx`); what is left –
   `window_manager` and `flutter_widget_from_html_core` import Flutter's own `material.dart` – is used without its
   Material widgets (the HTML view's tooltip and loading come from `kernoid_ui`).
@@ -72,9 +73,11 @@ layout and the checks.
 - Signing in with OpenID Connect goes through flutter_web_auth_2: `dev.kernoid.kernoid:/oauth` on Apple's systems and
   Android (the `CallbackActivity` in `AndroidManifest.xml`), `http://127.0.0.1:<port>/oauth` on desktops. The system's
   browser is out of the integration test's reach; the protocol is tested in kernoid's SDK against a real kernoid.
-- The login is kept with flutter_secure_storage (`app/kept_login.dart`): Keychain on Apple's systems – on macOS the
-  login keychain, as the data protection keychain needs a signing team's entitlement –, Android Keystore, Windows
-  Credential Manager, Secret Service on Linux (`libsecret-1-dev` to build; flutter_web_auth_2 needs `libwebkit2gtk-4.1-dev`). Every renewal rotates the refresh token
+- The login is kept in the system's key store by the kit's own code (kernoid_shell's `KeyStore`, no plugin): the
+  Keychain on Apple's systems – on macOS the login keychain, as the data protection keychain needs a signing team's
+  entitlement – through the bridge (`kernoid_client::keystore`), the Windows Credential Manager and the Secret Service
+  on Linux (kernoid's own D-Bus client, nothing to install) the same way, the Android Keystore through kernoid_native's
+  Java (flutter_web_auth_2 needs `libwebkit2gtk-4.1-dev` on Linux). Every renewal rotates the refresh token
   and is kept again; one used before ends the login at the server.
 - Files are attached through file_selector: the macOS sandbox lets the app read and write what the user picked
   (`com.apple.security.files.user-selected.read-write`) – a folder kept in step is reached again after a restart

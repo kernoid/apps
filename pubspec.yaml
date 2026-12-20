@@ -50,11 +50,10 @@ dependencies:
 
 dev_dependencies:
   flutter_lints: 6.0.0
-  # The integration test reaches into the kit and Lucide's icons directly.
+  # The integration test reaches into the kit and its icons directly.
   kernoid_bridge: any
   kernoid_l10n: any
   kernoid_ui: any
-  lucide_icons_flutter: 4.0.0
   flutter_test:
     sdk: flutter
   integration_test:

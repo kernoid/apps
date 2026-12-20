@@ -7,6 +7,16 @@ go with kernoid's – the apps 0.2.0 belong to kernoid 0.2.0.
 
 ## [Unreleased]
 
+### Changed
+
+- The login is kept in the system's key store by the kit's own code instead of flutter_secure_storage, and the icons
+  come from the kit's own font (`KIcons`) instead of lucide_icons_flutter.
+
+### Upgrading
+
+- A login kept by an earlier version is not carried over: log in once more after the update. Vaults on spaces of the
+  device are opened again with their codes.
+
 ## [0.8.0] – 2026-12-16
 
 Belongs to kernoid 0.8.0. The app is built on kernoid's app kit 0.8.0; the kit's Flutter packages are unchanged apart

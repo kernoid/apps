@@ -18,7 +18,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:kernoid_shell/app/kept_login.dart';
 import 'package:kernoid_files/sync_folders.dart';
 import 'package:kernoid_files/tray.dart';
@@ -435,7 +434,7 @@ void main() {
     await tester.longPress(row);
     await waitFor(tester, find.byKey(const ValueKey('chosen-bar')));
     await settledTap(tester, find.byKey(const ValueKey('mark-flag')));
-    await waitFor(tester, find.descendant(of: row, matching: find.byIcon(LucideIcons.flag)));
+    await waitFor(tester, find.descendant(of: row, matching: find.byIcon(KIcons.flag)));
     await shoot(tester, 'mail-chosen');
     await settledTap(tester, find.byKey(const ValueKey('move-to')));
     await settledTap(tester, find.descendant(of: find.byKey(kMenuKey), matching: find.text('Website')));
@@ -845,7 +844,7 @@ void main() {
     await settledTap(tester, find.byKey(const ValueKey('unlock')));
     await ask(vault);
     await waitFor(tester, row(vault));
-    expect(find.descendant(of: row(vault), matching: find.byIcon(LucideIcons.folderLock)), findsOneWidget);
+    expect(find.descendant(of: row(vault), matching: find.byIcon(KIcons.folderLock)), findsOneWidget);
 
     // A folder in it, renamed – the names are encrypted here.
     await settledTap(tester, row(vault));
@@ -1142,7 +1141,7 @@ void main() {
     await waitGone(tester, find.byKey(const ValueKey('toast')));
 
     // Found in Sent and answered to all: the user is not among the copies, the text quoted.
-    await settledTap(tester, find.byIcon(LucideIcons.send).first);
+    await settledTap(tester, find.byIcon(KIcons.send).first);
     await waitFor(tester, inList(subject));
     await settledTap(tester, inList(subject));
     await waitFor(tester, find.byKey(const ValueKey('replyAll')));
@@ -1343,10 +1342,10 @@ void main() {
     await signIn(tester, address, password);
 
     // Locked, the encrypted message in Sent shows nothing of itself.
-    await tester.tap(find.byIcon(LucideIcons.send).first);
-    await waitFor(tester, find.byIcon(LucideIcons.lock));
+    await tester.tap(find.byIcon(KIcons.send).first);
+    await waitFor(tester, find.byIcon(KIcons.lock));
     await shoot(tester, 'e2e-locked-list');
-    await tester.tap(find.byIcon(LucideIcons.lock).first);
+    await tester.tap(find.byIcon(KIcons.lock).first);
     await waitFor(tester, find.byKey(const ValueKey('unlock-to-read')));
     await shoot(tester, 'e2e-locked-message');
 
@@ -1356,7 +1355,7 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('recovery-code')), recoveryCode);
     await tester.tap(find.byKey(const ValueKey('unlock')));
     await waitFor(tester, find.textContaining('Nur für mich'), timeout: const Duration(seconds: 60));
-    await waitFor(tester, find.byIcon(LucideIcons.badgeCheck));
+    await waitFor(tester, find.byIcon(KIcons.badgeCheck));
     await shoot(tester, 'e2e-message');
 
     // Writing to someone with a key: it says beforehand that it goes encrypted.
@@ -1364,7 +1363,7 @@ void main() {
     await waitFor(tester, find.byKey(const ValueKey('to')));
     await tester.enterText(find.byKey(const ValueKey('to')), address);
     await waitFor(tester, find.byKey(const ValueKey('send-plan')));
-    expect(find.byIcon(LucideIcons.lock), findsWidgets);
+    expect(find.byIcon(KIcons.lock), findsWidgets);
     await shoot(tester, 'e2e-compose');
     await tester.enterText(find.byKey(const ValueKey('subject')), 'Aus der App');
     await tester.enterText(find.byKey(const ValueKey('text')), 'Verschlüsselt aus Flutter.');
