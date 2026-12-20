@@ -7,7 +7,7 @@ Rules for working in this repository. This file is public: nothing personal goes
 
 The first-party apps of kernoid – one Flutter app for macOS, iOS, Linux, Android and Windows, with a Rust side. A
 falkOSS project. Since 0.5 the app is put together from **kernoid's app kit** – Flutter packages in kernoid/kernoid
-(`kit/flutter/`, RFC 0011): the frame (`kernoid_shell`), the features (`kernoid_mail`, `kernoid_calendar`,
+(`kit/flutter/`, KPR 0011): the frame (`kernoid_shell`), the features (`kernoid_mail`, `kernoid_calendar`,
 `kernoid_contacts`, `kernoid_files`), the look (`kernoid_ui`), the strings (`kernoid_l10n`) and the Rust side
 (`kernoid_bridge`). Pages, widgets, strings and the bridge are changed there, with that repository's rules; here are
 `lib/main.dart` (which features), the platform folders with what belongs to this app bundle (the File Provider
@@ -22,7 +22,7 @@ layout and the checks.
   AGPL. The protocol is the licence boundary.
 - **No administration in the apps** – only the user's own account settings; nothing that acts beyond the own account.
   Administration stays in kernoid's web app and terminal app.
-- **End-to-end encryption needs no setting up** in the apps (plan, section 6), on `kernoid-e2e`.
+- **End-to-end encryption needs no setting up** in the apps (plan, section 6), on `kernoid-crypt`'s OpenPGP (feature `openpgp`).
 - The same functions on every platform; mobile can do what desktop can.
 
 ## Licences
@@ -68,7 +68,7 @@ layout and the checks.
   builds with whatever toolchain it finds. It runs `rustup run <version> cargo`, and cargo finds `rustc` on `PATH`: a
   Rust of Homebrew before `~/.cargo/bin` has no targets for iOS or Android, and the build fails with "can't find crate
   for `core`". Put `~/.cargo/bin` first.
-- The protocols are kernoid's Rust SDK (`kernoid-client`, with `kernoid-e2e`), which the kit's bridge takes by path in
+- The protocols are kernoid's Rust SDK (`kernoid-client`, with `kernoid-crypt`'s feature `openpgp`), which the kit's bridge takes by path in
   kernoid/kernoid; `rust/src/api/` there only translates them for Dart.
 - Signing in with OpenID Connect goes through flutter_web_auth_2: `dev.kernoid.kernoid:/oauth` on Apple's systems and
   Android (the `CallbackActivity` in `AndroidManifest.xml`), `http://127.0.0.1:<port>/oauth` on desktops. The system's

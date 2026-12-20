@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # The app on all five platforms at once (docs/plan.md, 2): format and analysis of Dart, and a build for macOS, iOS
-# (simulator), Linux, Android and Windows – on kernoid's app kit (RFC 0011) as kernoid/kernoid has it at KERNOID_REF,
+# (simulator), Linux, Android and Windows – on kernoid's app kit (KPR 0011) as kernoid/kernoid has it at KERNOID_REF,
 # checked out beside the app (scripts/kit.sh); the kit's packages and their Rust side are checked there. Flutter comes
 # from its repository at the version named here, Rust from the bridge's rust-toolchain.toml. The licence check (REUSE)
 # and the sign-off (DCO) come from falkoss/starterpack, pinned by commit; actions are pinned by commit, with the version
@@ -69,7 +69,7 @@ jobs:
           if [[ "$RUNNER_OS" == Windows ]]; then echo "FLUTTER=flutter.bat" >> "$GITHUB_ENV"; else echo "FLUTTER=flutter" >> "$GITHUB_ENV"; fi
       - name: Libraries for Linux – GTK
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev
+        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: kernoid/kernoid

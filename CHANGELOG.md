@@ -5,17 +5,24 @@ What changes from release to release of kernoid's apps. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org) and
 go with kernoid's – the apps 0.2.0 belong to kernoid 0.2.0.
 
-## [Unreleased]
+## [0.9.0] – DATE
+
+Belongs to kernoid 0.9.0. The app is built on kernoid's app kit 0.9.0, whose Rust SDK has fewer crates: the bridge
+takes `kernoid-client` with its features `sync` and `keystore`, `kernoid-crypt` with `openpgp` and `kernoid-spaces`
+with `vault` (until 0.8 `kernoid-sync`, `kernoid-e2e` and `kernoid-vault`). The app's features stay mail, calendars,
+contacts and files.
 
 ### Changed
 
-- The login is kept in the system's key store by the kit's own code instead of flutter_secure_storage, and the icons
-  come from the kit's own font (`KIcons`) instead of lucide_icons_flutter.
+- The login is kept in the system's key store by the kit's own code instead of flutter_secure_storage – the Keychain on
+  macOS and iOS, the Credential Manager on Windows, the Secret Service on Linux through kernoid's own D-Bus client, the
+  Android Keystore – and the icons come from the kit's own font (`KIcons`) instead of lucide_icons_flutter.
+- Building on Linux no longer needs `libsecret-1-dev`.
 
 ### Upgrading
 
-- A login kept by an earlier version is not carried over: log in once more after the update. Vaults on spaces of the
-  device are opened again with their codes.
+- **Log in once more after the update:** a login kept by an earlier version (by flutter_secure_storage) is not carried
+  over. Vaults on spaces of the device are opened again with their codes.
 
 ## [0.8.0] – 2026-12-16
 

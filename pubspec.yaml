@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: MIT
 # kernoid's app for macOS, iOS, Linux, Android and Windows (docs/plan.md), put together from kernoid's app kit
-# (kit/flutter/ in kernoid/kernoid, RFC 0011) – the Rust side is the kit's package kernoid_bridge, built into the app by
-# kernoid_native (RFC 0011, 4). Dependencies are exact and at least two weeks old when taken.
+# (kit/flutter/ in kernoid/kernoid, KPR 0011) – the Rust side is the kit's package kernoid_bridge, built into the app by
+# kernoid_native (KPR 0011, 4). Dependencies are exact and at least two weeks old when taken.
 name: kernoid
 description: "kernoid on desktops and phones: mail, calendars, contacts and files, from kernoid's app kit."
 publish_to: 'none'
-version: 0.8.0+13
+version: 0.9.0+14
 
 environment:
   sdk: ^3.14.0
@@ -13,39 +13,39 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  # kernoid's app kit (RFC 0011), from kernoid/kernoid at the release of the same version; the packages refer to each
+  # kernoid's app kit (KPR 0011), from kernoid/kernoid at the release of the same version; the packages refer to each
   # other by path there, so every one of them is named again below (dependency_overrides). To develop against a
   # checkout beside this one, `scripts/kit.sh` writes a pubspec_overrides.yaml (not tracked).
   kernoid_calendar:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.8.0
+      ref: v0.9.0
       path: kit/flutter/kernoid_calendar
   kernoid_contacts:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.8.0
+      ref: v0.9.0
       path: kit/flutter/kernoid_contacts
   kernoid_files:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.8.0
+      ref: v0.9.0
       path: kit/flutter/kernoid_files
   kernoid_mail:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.8.0
+      ref: v0.9.0
       path: kit/flutter/kernoid_mail
   # The app's one Rust library: the crate of kernoid_bridge, built for every platform.
   kernoid_native:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.8.0
+      ref: v0.9.0
       path: kit/flutter/kernoid_native
   kernoid_shell:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.8.0
+      ref: v0.9.0
       path: kit/flutter/kernoid_shell
 
 dev_dependencies:
@@ -65,47 +65,47 @@ dependency_overrides:
   kernoid_bridge:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.8.0
+      ref: v0.9.0
       path: kit/flutter/kernoid_bridge
   kernoid_calendar:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.8.0
+      ref: v0.9.0
       path: kit/flutter/kernoid_calendar
   kernoid_contacts:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.8.0
+      ref: v0.9.0
       path: kit/flutter/kernoid_contacts
   kernoid_files:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.8.0
+      ref: v0.9.0
       path: kit/flutter/kernoid_files
   kernoid_l10n:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.8.0
+      ref: v0.9.0
       path: kit/flutter/kernoid_l10n
   kernoid_mail:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.8.0
+      ref: v0.9.0
       path: kit/flutter/kernoid_mail
   kernoid_native:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.8.0
+      ref: v0.9.0
       path: kit/flutter/kernoid_native
   kernoid_shell:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.8.0
+      ref: v0.9.0
       path: kit/flutter/kernoid_shell
   kernoid_ui:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.8.0
+      ref: v0.9.0
       path: kit/flutter/kernoid_ui
   archive: 4.5.2
   file_selector_ios: 0.5.3+6

@@ -2,8 +2,8 @@
 # kernoid apps – plan
 
 What the first-party apps of kernoid are, how they are built and in which order. The design of kernoid itself is in
-the RFCs of [kernoid/kernoid](https://github.com/kernoid/kernoid/tree/main/rfcs); the files and their sync protocol
-in [RFC 0005](https://github.com/kernoid/kernoid/blob/main/rfcs/0005-files.md). Statements marked **OPEN** are not
+the KPRs of [kernoid/kernoid](https://github.com/kernoid/kernoid/tree/main/kpr); the files and their sync protocol
+in [KPR 0005](https://github.com/kernoid/kernoid/blob/main/kpr/0005-files.md). Statements marked **OPEN** are not
 decided or not verified.
 
 ## 1. Place in kernoid
@@ -14,12 +14,12 @@ kernoid is split along one line – **open protocols** – with one shared clien
 |---|---|---|---|
 | Server | `kernoid/kernoid` | AGPL-3.0-or-later (parts taken over from Stalwart AGPL-3.0-only) | identity, mail, calendars, contacts, files; the web app |
 | Terminal app | `kernoid/kernoid` | AGPL-3.0-or-later | `kernoid-tui`, on the Rust SDK |
-| Rust SDK | `kernoid/kernoid`, Cargo workspaces of their own | **MIT** | `kernoid-client` (the protocols), `kernoid-sync` (files kept in step), `kernoid-e2e` (end-to-end encryption, RFC 0006; today `apps/e2e`); on crates.io |
+| Rust SDK | `kernoid/kernoid`, Cargo workspaces of their own | **MIT** | `kernoid-client` (the protocols; its feature `sync`: files kept in step, `keystore`: the system's key store), `kernoid-crypt` (feature `openpgp`: end-to-end encryption, KPR 0006), `kernoid-spaces` (feature `vault`: vaults on spaces) – since 0.9.0; before, `kernoid-sync`, `kernoid-e2e` and `kernoid-vault`; in `kit/`, on crates.io |
 | TypeScript SDK | `kernoid/kernoid` (`web/sdk`) | MIT | for other login pages and web clients |
 | **Apps** | `kernoid/apps` (this one) | **MIT** | one Flutter app for macOS, iOS, Linux, Android and Windows |
 
 - The apps speak JMAP (mail, calendars, contacts, files with `FileNode`), WebDAV, CalDAV/CardDAV and OIDC – through
-  the Rust SDK, which is written from the specifications and kernoid's RFCs (their text is CC BY 4.0).
+  the Rust SDK, which is written from the specifications and kernoid's KPRs (their text is CC BY 4.0).
 - The SDK lives beside the server so that a protocol change lands in one commit with its server side and is tested
   against the real server in CI. It is a workspace of its own with its own lock file and a `deny.toml` that admits
   permissive licences only, and CI checks that it reaches no server crate. It moves to a repository of its own only if
@@ -64,7 +64,7 @@ Until then, in this order:
 
 1. **The Rust SDK** in `kernoid/kernoid`: the protocol layer of the terminal app became `kernoid-client`
    (`apps/client`), async; the terminal app uses it and is AGPL like the rest of the repository (done 2026-10-30).
-2. **`kernoid-sync`** (`apps/sync`): local state, changes, conflicts – tested against a real kernoid in CI (first
+2. **`kernoid-sync`** (`apps/sync`; since 0.9.0 the feature `sync` of `kernoid-client`): local state, changes, conflicts – tested against a real kernoid in CI (first
    version 2026-10-30; moves as moves, resumed transfers, vaults and the file systems' name rules 2026-11-04, for
    kernoid's next SDK release – OPEN: content hashes, file ids on Windows, vault contents in pieces).
 3. **This repository:** the Flutter app with mail, calendars and contacts, files inside the app – with end-to-end
@@ -77,7 +77,7 @@ Until then, in this order:
 apps/
 ├── lib/                 the Flutter app: UI, state, i18n (en, de) – one code base for all five platforms
 ├── rust/                one crate, `kernoid_bridge` (MIT), its own lock file
-│   ├── src/api/           the API Dart sees, generated with flutter_rust_bridge, on kernoid-client and kernoid-sync
+│   ├── src/api/           the API Dart sees, generated with flutter_rust_bridge, on kernoid-client (and its sync)
 │   ├── src/provider.rs    the core of the file shells: JSON messages through a C boundary (section 5)
 │   └── src/provider/      its JNI functions for Android (`jni.rs`) and the Cloud Files shell for Windows
 ├── native/apple/        the File Provider extension (Swift), shared by macOS and iOS
@@ -123,7 +123,7 @@ never written to disk decrypted. OPEN: writing HTML.
 What makes a sync client more than a folder is the **integration into the operating system**: files appear before they
 are downloaded, open on demand and can be freed again. Every system offers this differently, and on Apple's systems
 outside the app's own process – where no Flutter engine runs. These parts are therefore native, but thin: everything
-that decides – what changed, what to download, what conflicts – is in `kernoid-sync`.
+that decides – what changed, what to download, what conflicts – is in the SDK's `sync` (`kernoid_client::sync`).
 
 | Priority | System | Interface | Runs in | Shell |
 |---|---|---|---|---|
@@ -140,12 +140,12 @@ that decides – what changed, what to download, what conflicts – is in `kerno
                         │                                           │
                         └──────────────── rust/ ────────────────────┘
                                            │
-                          kernoid-sync · kernoid-e2e · kernoid-client   (crates.io, MIT)
+             kernoid-client (+ sync) · kernoid-crypt (openpgp) · kernoid-spaces (vault)   (crates.io, MIT)
                                            │
                                      JMAP over HTTPS ── kernoid
 ```
 
-`kernoid-sync` builds on what kernoid offers (RFC 0005):
+The SDK's `sync` builds on what kernoid offers (KPR 0005):
 
 - **Changes:** `FileNode/changes` from a state; when the state is too old (`cannotCalculateChanges`), a full
   `FileNode/query` and comparison. Push (EventSource or WebSocket) only says *that* something changed.
@@ -169,7 +169,7 @@ What blocked the shells (2026-11-04), and where they stand:
   library (`build-rust.sh`, a build phase). One domain per store (its identifier the store's id); the top of a store
   is the root container, its Trash the trash container. The working set is the whole store: changes come from
   `FileNode/changes` with kernoid's state as the anchor (too old: the system enumerates again). Deleting outside the
-  Trash moves into kernoid's Trash, as `kernoid-sync` does; deleting in the Trash destroys. The app turns it on in the
+  Trash moves into kernoid's Trash, as the SDK's `sync` does; deleting in the Trash destroys. The app turns it on in the
   account ("Files in Finder", `lib/app/file_provider.dart`, the channel `dev.kernoid.kernoid/fileprovider`): it signs
   in once more in the browser and hands that login to the extension through the shared keychain – never its own,
   since kernoid rotates refresh tokens. The system may run the extension of each domain in a process of its own, so
@@ -183,7 +183,7 @@ What blocked the shells (2026-11-04), and where they stand:
   signals (after its own file list loads) – push to the extension; progress and cancelling of transfers; the
   extension's memory limit on iOS; a domain per store of one account only (several accounts); the name of the
   trash container (English only); whether the system really runs the domains in processes of their own.
-- **Besides the shells:** a folder kept in step by the app itself, on every desktop (Linux's row above) – `kernoid-sync`
+- **Besides the shells:** a folder kept in step by the app itself, on every desktop (Linux's row above) – the SDK's `sync`
   in the app's process through the bridge, a round every few minutes and on demand, a folder chosen per store in the
   account (`lib/app/sync_folders.dart`, begun 2026-11-04). On macOS the sandbox gives `files.user-selected.read-write`
   and a security-scoped bookmark keeps the folder across starts; **OPEN**: whether a bookmark of an ad-hoc signed build
@@ -239,32 +239,32 @@ provider started at login, without the app; the platform's own pin and free-up c
 ## 6. End-to-end encryption
 
 End-to-end encryption is **a focus of the apps**. kernoid's server side is in
-[RFC 0006](https://github.com/kernoid/kernoid/blob/main/rfcs/0006-end-to-end-encryption.md): OpenPGP (RFC 9580) with
+[KPR 0006](https://github.com/kernoid/kernoid/blob/main/kpr/0006-end-to-end-encryption.md): OpenPGP (RFC 9580) with
 post-quantum keys (RFC 9980), keys made only by clients, protected copies of the secret key on the server, WKD and
 Autocrypt, encryption of mail on arrival, vaults for files, encrypted calendars and address books. What a user of
 Thunderbird or another client has to set up by hand – make a key, publish it, find the keys of others, carry the key
 to the next device, remember to encrypt – the apps do **by themselves**, because they speak kernoid's own extension
 (`https://kernoid.dev/jmap/openpgp`). In the apps end-to-end encryption has no switch: they understand it. The
-settings of RFC 0006 exist for other software.
+settings of KPR 0006 exist for other software.
 
-**One implementation:** `kernoid-e2e` (MIT, rpgp), the same library the web app uses as WebAssembly and the terminal
+**One implementation:** `kernoid-crypt`'s `openpgp` (MIT, rpgp; until 0.8 the crate `kernoid-e2e`), the same library the web app uses as WebAssembly and the terminal
 app as a library – here through `rust/bridge` for Dart and the C boundary of `rust/src/provider.rs` for the native shells. Secret keys stay in Rust
 memory; Dart sees fingerprints, never key material.
 
 | What | In the apps |
 |---|---|
-| **Key** | made at the first login when the account has none, kind `pqc` by default (RFC 0006, 4.1); the recovery code shown once and asked back |
-| **Unlocking** | with the passkey the user logs in with (PRF extension, RFC 0006, 4.2) – nothing to type; a `device:` copy whose passphrase lives in the platform's key store – Keychain on macOS and iOS, Android Keystore, Windows (**OPEN**: DPAPI or TPM), Secret Service on Linux. This answers RFC 0006's **OPEN** “the platform's key store” for the native apps |
+| **Key** | made at the first login when the account has none, kind `pqc` by default (KPR 0006, 4.1); the recovery code shown once and asked back |
+| **Unlocking** | with the passkey the user logs in with (PRF extension, KPR 0006, 4.2) – nothing to type; a `device:` copy whose passphrase lives in the platform's key store – Keychain on macOS and iOS, Android Keystore, Windows (**OPEN**: DPAPI or TPM), Secret Service on Linux. This answers KPR 0006's **OPEN** “the platform's key store” for the native apps |
 | **Next device** | logs in with a passkey and unlocks the stored copy; without one, the recovery code |
 | **Mail, sending** | encrypted and signed automatically when every recipient has a key (`OpenPgpKey/lookup`, WKD for others); drafts and Sent encrypted to the sender; the compose view shows before sending whether a message goes end-to-end encrypted |
 | **Mail, reading** | lists from `kernoid:encryptedSummary`, messages decrypted on the device with header protection (RFC 9788); signatures shown as verified or not |
-| **Search** | over what the device has decrypted, in a local index that is itself encrypted at rest (**OPEN**: how – RFC 0006, 5.4) |
+| **Search** | over what the device has decrypted, in a local index that is itself encrypted at rest (**OPEN**: how – KPR 0006, 5.4) |
 | **Vaults** | the File Provider extensions, the DocumentsProvider and the Windows and Linux providers decrypt names and content themselves, so vault files open in any program on the device; they reach the key through the platform's key store (on Apple a keychain group shared by app and extensions). Sharing a vault encrypts its key to the new member's key – the apps do it when they see a waiting grant |
-| **Encrypted calendars and address books** | decrypted on the device; free/busy and queries by time computed there; invitations to people outside sent by the app (RFC 0006, 7) |
-| **Links** to files in vaults | the file's session key in the URL fragment (RFC 0006, 6) |
-| **Tenant recovery** | when the tenant's policy requires it, the apps store the `tenant` copy (RFC 0006, 8.2). Making the tenant's recovery key and restoring an account's key are administration – the terminal app and the web app, not these apps |
+| **Encrypted calendars and address books** | decrypted on the device; free/busy and queries by time computed there; invitations to people outside sent by the app (KPR 0006, 7) |
+| **Links** to files in vaults | the file's session key in the URL fragment (KPR 0006, 6) |
+| **Tenant recovery** | when the tenant's policy requires it, the apps store the `tenant` copy (KPR 0006, 8.2). Making the tenant's recovery key and restoring an account's key are administration – the terminal app and the web app, not these apps |
 
-**Trust:** the apps are the answer to RFC 0006, 9 – their code does not come from the server they protect against.
+**Trust:** the apps are the answer to KPR 0006, 9 – their code does not come from the server they protect against.
 Builds are made in CI from tagged source; **OPEN**: reproducible builds and published hashes, so that what a store
 delivers can be checked against the source.
 
@@ -283,7 +283,7 @@ the order in which the vault and calendar parts follow mail.
 | Certificates on Android | rustls-platform-verifier 0.7.1 and its Kotlin part 0.2.0 (the rustls project's Maven repository on GitHub) | MIT OR Apache-2.0 | reqwest's verifier; the JVM is handed to it at start, the Kotlin part's version checked against `rust/Cargo.lock` |
 | Async runtime, HTTP | tokio, reqwest 0.13 with rustls (AWS-LC, post-quantum key exchange preferred) – through kernoid's SDK | MIT/Apache-2.0, ISC | async – the engine waits on many transfers and push at once |
 | Local state | SQLite | public domain | one file on every system |
-| Sign-in | OIDC with PKCE as a public client; tokens in the system's keychain | – | as RFC 0001 describes for apps |
+| Sign-in | OIDC with PKCE as a public client; tokens in the system's keychain | – | as KPR 0001 describes for apps |
 | Viewing files | pdfrx_engine 0.7 with pdfium_flutter 0.4 (PDFium, prebuilt and fetched at build time with its hash), the pages drawn by the app itself – pdfrx's viewer brings Material; text and pictures by Flutter | MIT; PDFium BSD-3-Clause/Apache-2.0 | audio and video go to another app of the system (decided 2026-11-04): no player on all five systems without LGPL libraries; share_plus 13.3 (BSD-3-Clause) for the share sheet on phones |
 | Dropping files | desktop_drop 0.8.4 – 0.9 needs a cross_file that file_selector does not take yet | Apache-2.0; on Linux dbus (MPL-2.0, file-level copyleft, Dart source unchanged) | moving inside the app with Flutter's own drag and drop |
 | Windows' Cloud Files, DPAPI | `windows` 0.62 (Microsoft), only built for Windows | MIT OR Apache-2.0 | the Explorer shell of section 5 |
@@ -302,7 +302,7 @@ All versions are exact and at least two weeks old when taken, as in kernoid.
 ## 9. Principles
 
 - Everything the apps can do, kernoid offers to every client – no private API for first-party apps.
-- No telemetry, no third-party services. Push (RFC 0007, decided 2026-10-30): UnifiedPush and Web Push need no
+- No telemetry, no third-party services. Push (KPR 0007, decided 2026-10-30): UnifiedPush and Web Push need no
   setting; APNs and FCM only where the operator set their own keys or a relay – nothing by default, and falkOSS runs
   no relay for now.
 - English source strings, translations beside them (en, de).
