@@ -54,6 +54,10 @@ const encryptedBook = String.fromEnvironment('KERNOID_TEST_ENCRYPTED_BOOK');
 const newAddress = String.fromEnvironment('KERNOID_TEST_NEW_ADDRESS');
 const newPassword = String.fromEnvironment('KERNOID_TEST_NEW_PASSWORD');
 
+/// An account with calendars and without mail, with the same password; whether a hold keeps what it has.
+const noMailAddress = String.fromEnvironment('KERNOID_TEST_NO_MAIL_ADDRESS');
+const noMailHeld = bool.fromEnvironment('KERNOID_TEST_NO_MAIL_HELD');
+
 /// What carries the tooltip `message` – kernoid's own tooltip, which Flutter's `find.byTooltip` does not know.
 Finder byTooltip(String message) => find.byWidgetPredicate((w) => w is KTooltip && w.message == message);
 
@@ -229,6 +233,50 @@ void main() {
       await shoot(tester, '$name-contact-compose');
     });
   }
+
+  testWidgets('an account without mail: no mail, nobody invited; what a hold keeps', (tester) async {
+    if (server.isEmpty || noMailAddress.isEmpty) {
+      markTestSkipped('no KERNOID_TEST_NO_MAIL_ADDRESS');
+      return;
+    }
+    sized(tester, const Size(390, 844));
+    tester.platformDispatcher.localesTestValue = [const Locale('de')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await signIn(tester, noMailAddress, password, arrives: 'nav-calendar');
+    for (final (nav, shown) in [('mail', 0), ('contacts', 1), ('tasks', 1)]) {
+      expect(find.byKey(ValueKey('nav-$nav')).evaluate().length, shown, reason: nav);
+    }
+    final stamp = DateTime.now().millisecondsSinceEpoch % 100000;
+    await settledTap(tester, find.byKey(const ValueKey('nav-calendar')));
+    await waitFor(tester, find.byKey(const ValueKey('new-event')));
+    await settledTap(tester, find.byKey(const ValueKey('new-event')));
+    await waitFor(tester, find.byKey(const ValueKey('event-title')));
+    final l = AppLocalizations.of(tester.element(find.byKey(const ValueKey('event-title'))));
+    await waitFor(tester, find.text(l.calendarText.noInvitationsNoMail));
+    expect(find.byKey(const ValueKey('event-invite')), findsNothing);
+    await tester.enterText(find.byKey(const ValueKey('event-title')), 'Allein $stamp');
+    await shoot(tester, 'no-mail-event-form');
+    await settledTap(tester, find.byKey(const ValueKey('save-event')));
+    await waitFor(tester, inList('Allein $stamp'));
+    await settledTap(tester, inList('Allein $stamp'));
+    await waitFor(tester, find.byKey(const ValueKey('delete-event')));
+    await settledTap(tester, find.byKey(const ValueKey('delete-event')));
+    await waitFor(tester, find.text(l.calendarText.deleteQuietConfirm));
+    await settledTap(tester, find.byKey(const ValueKey('confirm-delete')));
+    if (noMailHeld) {
+      await waitFor(tester, find.text(l.held));
+      await shoot(tester, 'no-mail-held');
+    } else {
+      await waitGone(tester, find.descendant(of: listRows, matching: find.textContaining('Allein $stamp')));
+    }
+
+    await waitGone(tester, find.byKey(const ValueKey('toast')));
+    if (noMailHeld) await settledTap(tester, find.byKey(const ValueKey('back')));
+    await settledTap(tester, find.byKey(const ValueKey('nav-account')));
+    await waitFor(tester, find.byKey(const ValueKey('sign-out')));
+    expect(find.text(l.mailText.vacation), findsNothing);
+    await shoot(tester, 'no-mail-account');
+  });
 
   testWidgets('events and contacts are made, changed and deleted', (tester) async {
     if (server.isEmpty || invitation.isEmpty) {
@@ -1753,7 +1801,7 @@ Future<void> signOut(WidgetTester tester) async {
   await waitFor(tester, find.byKey(const ValueKey('sign-in')));
 }
 
-Future<void> signIn(WidgetTester tester, String address, String password) async {
+Future<void> signIn(WidgetTester tester, String address, String password, {String arrives = 'write'}) async {
   await tester.pumpWidget(const KernoidApp(features: features));
   // Not pumpAndSettle: while a kept login is tried, the page shows a progress indicator.
   await waitFor(tester, find.byKey(const ValueKey('server')), timeout: const Duration(seconds: 60));
@@ -1761,5 +1809,5 @@ Future<void> signIn(WidgetTester tester, String address, String password) async 
   await fill(tester, 'address', address);
   await fill(tester, 'password', password);
   await tester.tap(find.byKey(const ValueKey('sign-in')));
-  await waitFor(tester, find.byKey(const ValueKey('write')));
+  await waitFor(tester, find.byKey(ValueKey(arrives)));
 }

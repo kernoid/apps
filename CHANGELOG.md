@@ -25,6 +25,8 @@ and `keystore`, `kernoid-crypt` with `openpgp` and `kernoid-spaces` with `vault`
   web app or the terminal app.
 - A new contact goes to the address book one chooses.
 - **Calendar, contacts and tasks without a mailbox**, for accounts that have the service `calendars` and no mail.
+  Nobody can be invited from such a calendar; the event says so.
+- Where a hold of the organisation keeps something from being deleted, the app says that, in the person's language.
 - **Mail, calendar, contacts and files show new mail and changes made elsewhere by themselves**, without pulling.
 - **Notifications**, where the server keeps them: the inbox of notices from kernoid and from programs built on it, behind
   a bell with the number of unread ones – on a phone behind the account. A notice is marked read or unread, deleted, or
