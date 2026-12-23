@@ -46,6 +46,10 @@ const recoveryCode = String.fromEnvironment('KERNOID_TEST_RECOVERY_CODE');
 const invitation = String.fromEnvironment('KERNOID_TEST_INVITATION');
 const contact = String.fromEnvironment('KERNOID_TEST_CONTACT');
 
+/// An encrypted calendar and an encrypted address book of the account with the recovery code: tried when both are given.
+const encryptedCalendar = String.fromEnvironment('KERNOID_TEST_ENCRYPTED_CALENDAR');
+const encryptedBook = String.fromEnvironment('KERNOID_TEST_ENCRYPTED_BOOK');
+
 /// An account without a key yet, to make one in the app.
 const newAddress = String.fromEnvironment('KERNOID_TEST_NEW_ADDRESS');
 const newPassword = String.fromEnvironment('KERNOID_TEST_NEW_PASSWORD');
@@ -374,7 +378,13 @@ void main() {
       await waitFor(tester, find.text(l.doneTasks(1)));
       await waitFor(tester, find.descendant(of: row('Gießen'), matching: find.textContaining(l.tomorrow)));
 
-      // With the task goes what is open below it.
+      // With the task goes what is open below it – and comes back with it.
+      await settledTap(tester, part('Umzug', 'tick'));
+      await waitFor(tester, find.text(l.doneTasks(3)));
+      await waitFor(tester, find.text(l.doneNote(1, 'Umzug')));
+      await shoot(tester, '$name-tasks-undo');
+      await settledTap(tester, find.byKey(const ValueKey('toast-action')));
+      await waitFor(tester, find.text(l.doneTasks(1)));
       await settledTap(tester, part('Umzug', 'tick'));
       await waitFor(tester, find.text(l.doneTasks(3)));
       await settledTap(tester, find.byKey(const ValueKey('done-tasks')));
@@ -440,6 +450,64 @@ void main() {
       await waitGone(tester, find.text(list));
     });
   }
+
+  testWidgets('one event of an encrypted series, and a contact in an encrypted address book', (tester) async {
+    if (server.isEmpty || recoveryCode.isEmpty || encryptedCalendar.isEmpty || encryptedBook.isEmpty) {
+      markTestSkipped('no KERNOID_TEST_ENCRYPTED_CALENDAR and KERNOID_TEST_ENCRYPTED_BOOK');
+      return;
+    }
+    sized(tester, const Size(390, 844));
+    await signIn(tester, address, password);
+    Finder key(String name) => find.byKey(ValueKey(name));
+    final stamp = DateTime.now().millisecondsSinceEpoch % 100000;
+    final (title, person) = ('Chor $stamp', 'Frieda $stamp');
+
+    // Shut at first, in both places; unlocked in one of them, open in the other.
+    await settledTap(tester, key('nav-contacts'));
+    await waitFor(tester, key('books-locked'));
+    await shoot(tester, 'encrypted-book-locked');
+    await settledTap(tester, key('nav-calendar'));
+    await settledTap(tester, key('calendars-unlock'));
+    await fill(tester, 'recovery-code', recoveryCode);
+    await settledTap(tester, key('unlock'));
+    await waitGone(tester, key('calendars-locked'));
+
+    await settledTap(tester, key('new-event'));
+    await waitFor(tester, key('event-title'));
+    final l = AppLocalizations.of(tester.element(key('event-title')));
+    await fill(tester, 'event-title', title);
+    await settledTap(tester, find.byWidgetPredicate((w) => w is KSelect<String>));
+    await settledTap(tester, find.text(encryptedCalendar).last);
+    await settledTap(tester, key('event-repeat'));
+    await settledTap(tester, find.text(l.calendarText.repeatWeekly).last);
+    await settledTap(tester, key('save-event'));
+    await waitFor(tester, inList(title));
+    await settledTap(tester, inList(title).first);
+    await settledTap(tester, key('edit-event'));
+    await settledTap(tester, key('this-event'));
+    await fill(tester, 'event-title', '$title einmal');
+    await shoot(tester, 'encrypted-instance-form');
+    await settledTap(tester, key('save-event'));
+    await waitFor(tester, inList('$title einmal'));
+    await settledTap(tester, inList('$title einmal'));
+    await settledTap(tester, key('delete-event'));
+    await waitFor(tester, key('this-event'));
+    await shoot(tester, 'encrypted-instance-delete');
+    await settledTap(tester, key('this-event'));
+    await waitGone(tester, inList('$title einmal'));
+
+    await settledTap(tester, key('nav-contacts'));
+    await waitGone(tester, key('books-locked'));
+    await settledTap(tester, key('new-contact'));
+    await settledTap(tester, key('contact-book'));
+    await settledTap(tester, find.text(encryptedBook).last);
+    await fill(tester, 'contact-name', person);
+    await shoot(tester, 'encrypted-contact-form');
+    await settledTap(tester, key('save-contact'));
+    await fill(tester, 'contacts-search', person);
+    await waitFor(tester, inList(person));
+    await shoot(tester, 'encrypted-contact');
+  });
 
   for (final (name, size) in [('wide', const Size(1280, 800)), ('phone', const Size(390, 844))]) {
     testWidgets('pictures of the pages of tasks, notices and the calendar in every look – $name', (tester) async {

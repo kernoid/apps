@@ -16,13 +16,14 @@ and `keystore`, `kernoid-crypt` with `openpgp` and `kernoid-spaces` with `vault`
 
 - **Tasks**, where the server offers them (kernoid 0.10.0): the task lists one reaches, shared ones too – made, renamed
   and, after a question that says how many tasks go with it, deleted –, tasks added in one line or with notes, due date,
-  priority, reminder and repetition, subtasks, ticking off (of a series one instance; then the next is to do), moving to
-  another list. What is open comes first, what is done is folded away, what is overdue stands out. Changes made
-  elsewhere show by themselves; reminders show while the app is open.
-- **End-to-end encrypted task lists and calendars:** with the account's key unlocked they are read and changed, and lists
-  made; with it locked the app says so and unlocks. kernoid reads nothing in them: it sends no reminders and no
-  invitations, and what is in them stays there. An encrypted calendar is made in the web app; a series in one changes
-  only as a whole.
+  priority, reminder and repetition, subtasks, ticking off (of a series one instance; then the next is to do) and undoing
+  that, moving to another list. What is open comes first, what is done is folded away, what is overdue stands out.
+  Changes made elsewhere show by themselves; reminders show while the app is open.
+- **End-to-end encrypted task lists, calendars and address books:** with the account's key unlocked they are read and
+  changed, and lists made; with it locked the app says so and unlocks. kernoid reads nothing in them: it sends no reminders and no
+  invitations, and what is in them stays there. Encrypted calendars and address books are made in the web app or the
+  terminal app.
+- A new contact goes to the address book one chooses.
 - **Mail, calendar, contacts and files show new mail and changes made elsewhere by themselves**, without pulling.
 - **Notifications**, where the server keeps them: the inbox of notices from kernoid and from programs built on it, behind
   a bell with the number of unread ones – on a phone behind the account. A notice is marked read or unread, deleted, or
