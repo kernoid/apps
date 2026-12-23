@@ -5,6 +5,20 @@ What changes from release to release of kernoid's apps. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org) and
 go with kernoid's – the apps 0.2.0 belong to kernoid 0.2.0.
 
+## [0.10.0] – DATE
+
+Belongs to kernoid 0.10.0. The app is built on kernoid's app kit 0.10.0, whose Rust side speaks HTTP through kernoid's
+own client (`kernoid-http`) instead of reqwest. The app's features stay mail, calendars, contacts and files; kernoid's
+tasks, new in 0.10.0, and its notifications are not in the app yet.
+
+### Changed
+
+- **Every new vault is one on a space.** The button for a new vault is there when kernoid runs its relay and the login
+  is through the browser (OpenID Connect); a login with an app password offers none. Vaults of the OpenPGP kind open as
+  before and move onto a space from their menu.
+- `scripts/kit.sh` overrides only the packages of the kit that `pubspec.yaml` names – not the kit's others, like the
+  SDK for apps by others, which would come into the build with it.
+
 ## [0.9.0] – DATE
 
 Belongs to kernoid 0.9.0. The app is built on kernoid's app kit 0.9.0, whose Rust SDK has fewer crates: the bridge

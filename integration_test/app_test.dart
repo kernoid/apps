@@ -795,15 +795,27 @@ void main() {
     }
   });
 
-  testWidgets('files: a vault – made, unlocked, a folder and a file in it, nothing moved out', (tester) async {
+  testWidgets('files: a vault – made, unlocked, a folder in it, a file from another device', (tester) async {
     if (server.isEmpty) {
       markTestSkipped('no KERNOID_TEST_SERVER');
       return;
     }
+    // Vaults are made on spaces, which takes a login by token – here and in the app. The helper is another device of
+    // the account, with a store of vaults of its own.
+    final helper = (await tester.runAsync(() => tokenLogin(47616)))!;
+    final work = (await tester.runAsync(() => Directory.systemTemp.createTemp('kernoid-vault')))!;
+    addTearDown(
+      () => tester.runAsync(() async {
+        await helper.signOut();
+        await work.delete(recursive: true);
+      }),
+    );
+    await tester.runAsync(
+      () => helper.openVaults(path: '${work.path}/vaults.sealed', device: 'Test', key: List.filled(32, 7)),
+    );
     // The account's key: made here when it has none, else its recovery code must be named.
-    final helper = await tester.runAsync(() => Kernoid.login(server: server, address: address, password: password));
-    final status = (await tester.runAsync(helper!.keyStatus))!;
-    if (!status.vaultsAllowed) {
+    final status = (await tester.runAsync(helper.keyStatus))!;
+    if (!status.vaultsAllowed || !helper.spaceVaults()) {
       markTestSkipped('no vaults on the server');
       return;
     }
@@ -820,10 +832,14 @@ void main() {
 
     tester.view.physicalSize = const Size(1280, 800) * tester.view.devicePixelRatio;
     addTearDown(tester.view.reset);
-    await signIn(tester, address, password);
+    addTearDown(() => tester.runAsync(KeptLogin.forget));
+    await tester.runAsync(() async => KeptLogin.keep(await tokenLogin(47617)));
+    await tester.pumpWidget(const KernoidApp(features: features));
+    await waitFor(tester, find.byKey(const ValueKey('nav-files')), timeout: const Duration(seconds: 60));
     await settledTap(tester, find.byKey(const ValueKey('nav-files')));
     await waitFor(tester, find.byKey(const ValueKey('file-Notizen.txt')));
     Finder row(String name) => find.byKey(ValueKey('file-$name'));
+    Finder entry(String name) => find.byKey(ValueKey('vault-entry-$name'));
     final l = AppLocalizations.of(tester.element(find.byKey(const ValueKey('files-search'))));
     Future<void> settle() async {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500)));
@@ -843,47 +859,41 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('recovery-code')), code);
     await settledTap(tester, find.byKey(const ValueKey('unlock')));
     await ask(vault);
-    await waitFor(tester, row(vault));
-    expect(find.descendant(of: row(vault), matching: find.byIcon(KIcons.folderLock)), findsOneWidget);
+    await waitFor(tester, inList(vault));
 
-    // A folder in it, renamed – the names are encrypted here.
-    await settledTap(tester, row(vault));
-    await waitFor(tester, find.byKey(const ValueKey('new-folder')));
-    await settle();
-    await settledTap(tester, find.byKey(const ValueKey('new-folder')));
+    // The store knows the vault by an id alone; the other device learns its name with the account's code of it.
+    final node = (await tester.runAsync(() async {
+      final store = helper.fileStores().firstWhere((s) => s.isPersonal).accountId;
+      for (final n in await helper.files(accountId: store)) {
+        if (n.space == null || !await helper.enterVault(accountId: store, vaultId: n.id, space: n.space!)) continue;
+        if (await helper.vaultName(vaultId: n.id, space: n.space!) == vault) return n;
+      }
+      throw TestFailure('the other device does not find the vault');
+    }))!;
+    expect(node.name, isNot(contains('Tresor')));
+    expect(find.descendant(of: row(node.name), matching: find.byIcon(KIcons.folderLock)), findsOneWidget);
+
+    // A folder in it, renamed.
+    await settledTap(tester, row(node.name));
+    await settledTap(tester, find.byKey(const ValueKey('vault-new-folder')));
     await ask('Akten');
-    await waitFor(tester, row('Akten'));
+    await waitFor(tester, entry('Akten'));
     await settle();
-    await settledTap(tester, find.byKey(const ValueKey('more-Akten')));
+    await settledTap(tester, find.byKey(const ValueKey('vault-more-Akten')));
     await settledTap(tester, find.byKey(const ValueKey('menu-rename')));
     await ask('Verträge');
-    await waitFor(tester, row('Verträge'));
-    expect(find.byKey(const ValueKey('more-Verträge')), findsOneWidget);
+    await waitFor(tester, entry('Verträge'));
 
-    // A file put in by the bridge (the system's file dialog is out of reach), read in the viewer.
-    final vaultNode = (await tester.runAsync(() async {
-      final store = helper.fileStores().firstWhere((s) => s.isPersonal);
-      final top = await helper.files(accountId: store.accountId);
-      return (store, top.firstWhere((n) => n.name == vault));
-    }))!;
+    // A file the other device puts in (the system's file dialog is out of reach), read in the viewer.
     await tester.runAsync(() async {
-      final dir = await Directory.systemTemp.createTemp('kernoid-vault');
-      final file = File('${dir.path}/Brief.txt');
+      final file = File('${work.path}/Brief.txt');
       await file.writeAsString('Nur für die Mitglieder des Tresors.');
-      await helper
-          .uploadFiles(
-            accountId: vaultNode.$1.accountId,
-            parentId: vaultNode.$2.id,
-            vaultId: vaultNode.$2.id,
-            paths: [file.path],
-          )
-          .drain<void>();
-      await dir.delete(recursive: true);
+      await helper.vaultUpload(vaultId: node.id, space: node.space!, paths: [file.path]).drain<void>();
     });
     await settledTap(tester, byTooltip(l.filesText.refresh));
-    await waitFor(tester, row('Brief.txt'));
+    await waitFor(tester, entry('Brief.txt'));
     await shoot(tester, 'vault');
-    await settledTap(tester, row('Brief.txt'));
+    await settledTap(tester, entry('Brief.txt'));
     await waitFor(tester, find.byKey(const ValueKey('viewer-text')));
     expect(
       tester.widget<Text>(find.descendant(of: find.byType(KSelectable), matching: find.byType(Text)).first).data,
@@ -895,7 +905,7 @@ void main() {
 
     // In a vault there are no links, versions or copies.
     await settle();
-    await settledTap(tester, find.byKey(const ValueKey('more-Brief.txt')));
+    await settledTap(tester, find.byKey(const ValueKey('vault-more-Brief.txt')));
     await waitFor(tester, find.byKey(const ValueKey('menu-open')));
     for (final action in ['link', 'versions', 'copy']) {
       expect(find.byKey(ValueKey('menu-$action')), findsNothing);
@@ -903,32 +913,26 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await settle();
 
-    // Dragged onto the top of the store: refused, it stays.
-    final top = find.descendant(of: find.byKey(const ValueKey('trail')), matching: find.text(l.filesText.myFiles));
-    final gesture = await tester.startGesture(tester.getCenter(row('Brief.txt')), kind: PointerDeviceKind.mouse);
-    final (start, end) = (tester.getCenter(row('Brief.txt')), tester.getCenter(top));
-    for (var i = 1; i <= 10; i++) {
-      await gesture.moveTo(Offset.lerp(start, end, i / 10)!);
-      await tester.pump(const Duration(milliseconds: 30));
-    }
-    await gesture.up();
-    await waitFor(tester, find.text(l.filesText.vaultMoveNo));
-    expect(row('Brief.txt'), findsOneWidget);
-
     // The vault goes, for good.
-    await settledTap(tester, top);
-    await waitFor(tester, row(vault));
+    await settledTap(tester, find.byKey(const ValueKey('vault-close')));
+    await waitFor(tester, row(node.name));
     await settle();
-    await settledTap(tester, find.byKey(ValueKey('more-$vault')));
+    await settledTap(tester, find.byKey(ValueKey('more-${node.name}')));
     await settledTap(tester, find.byKey(const ValueKey('menu-delete')));
-    await waitGone(tester, row(vault));
+    await waitGone(tester, row(node.name));
     await settledTap(tester, row('Trash'));
-    await waitFor(tester, row(vault));
+    await waitFor(tester, row(node.name));
     await settle();
-    await settledTap(tester, find.byKey(ValueKey('more-$vault')));
+    await settledTap(tester, find.byKey(ValueKey('more-${node.name}')));
     await settledTap(tester, find.byKey(const ValueKey('menu-delete')));
     await settledTap(tester, find.byKey(const ValueKey('confirm-action')));
-    await waitGone(tester, row(vault));
+    await waitGone(tester, row(node.name));
+
+    await settledTap(tester, find.byKey(const ValueKey('nav-account')));
+    await waitFor(tester, find.byKey(const ValueKey('sign-out')));
+    await tester.ensureVisible(find.byKey(const ValueKey('sign-out')));
+    await settledTap(tester, find.byKey(const ValueKey('sign-out')));
+    await waitFor(tester, find.byKey(const ValueKey('sign-in')));
   });
 
   testWidgets('files: a folder uploaded with all in it, and again into the same', (tester) async {
@@ -1223,15 +1227,7 @@ void main() {
     // under the app – kernoid then ends the login.
     addTearDown(() => tester.runAsync(KeptLogin.forget));
     // Logged in as the system's browser would, kept – and resumed by the app at its start.
-    await tester.runAsync(() async {
-      final login = await Kernoid.beginLogin(
-        server: server,
-        redirectUri: 'http://127.0.0.1:47615/oauth',
-        address: address,
-      );
-      final account = await Kernoid.finishLogin(login: login, callback: await browser(login.url, address, password));
-      await KeptLogin.keep(account);
-    });
+    await tester.runAsync(() async => KeptLogin.keep(await tokenLogin(47615)));
     await tester.pumpWidget(const KernoidApp(features: features));
     await waitFor(tester, find.byKey(const ValueKey('nav-account')), timeout: const Duration(seconds: 60));
     await settledTap(tester, find.byKey(const ValueKey('nav-account')));
@@ -1385,6 +1381,12 @@ void main() {
       await tray.stop();
     });
   });
+}
+
+/// The test's account logged in with OpenID Connect, as the app does with the system's browser.
+Future<Kernoid> tokenLogin(int port) async {
+  final login = await Kernoid.beginLogin(server: server, redirectUri: 'http://127.0.0.1:$port/oauth', address: address);
+  return Kernoid.finishLogin(login: login, callback: await browser(login.url, address, password));
 }
 
 /// What the system's browser does in a login with OpenID Connect: kernoid's login page logs in (here with the

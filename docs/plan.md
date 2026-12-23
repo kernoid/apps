@@ -15,7 +15,8 @@ kernoid is split along one line – **open protocols** – with one shared clien
 | Server | `kernoid/kernoid` | AGPL-3.0-or-later (parts taken over from Stalwart AGPL-3.0-only) | identity, mail, calendars, contacts, files; the web app |
 | Terminal app | `kernoid/kernoid` | AGPL-3.0-or-later | `kernoid-tui`, on the Rust SDK |
 | Rust SDK | `kernoid/kernoid`, Cargo workspaces of their own | **MIT** | `kernoid-client` (the protocols; its feature `sync`: files kept in step, `keystore`: the system's key store), `kernoid-crypt` (feature `openpgp`: end-to-end encryption, KPR 0006), `kernoid-spaces` (feature `vault`: vaults on spaces) – since 0.9.0; before, `kernoid-sync`, `kernoid-e2e` and `kernoid-vault`; in `kit/`, on crates.io |
-| TypeScript SDK | `kernoid/kernoid` (`web/sdk`) | MIT | for other login pages and web clients |
+| TypeScript SDK | `kernoid/kernoid` (`kit/ts`; until 0.9 `web/sdk`) | MIT | `@kernoid/sdk`, for apps by others and other login pages |
+| Flutter SDK | `kernoid/kernoid` (`kit/flutter/kernoid_sdk`, since 0.10.0) | MIT | for Flutter apps by others, in Dart alone; this app does not use it |
 | **Apps** | `kernoid/apps` (this one) | **MIT** | one Flutter app for macOS, iOS, Linux, Android and Windows |
 
 - The apps speak JMAP (mail, calendars, contacts, files with `FileNode`), WebDAV, CalDAV/CardDAV and OIDC – through
@@ -192,21 +193,22 @@ What blocked the shells (2026-11-04), and where they stand:
 
 **Android, built (2026-11-04):** the DocumentsProvider needs neither a signing team nor UniFFI – it runs in the app's
 own process and reaches the core (`rust/src/provider.rs`) through two JNI functions written with the jni crate
-(`rust/src/provider/jni.rs`, MIT OR Apache-2.0, already a dependency of reqwest on Android). `KernoidDocumentsProvider`
-(Kotlin) shows one root per store, lists, opens (content fetched into the cache; written content uploaded when the
-file is closed), creates, renames, moves within a store and deletes into the store's Trash; vault items are listed as
-locked. It has a login of its own: the account page signs in once more with OpenID Connect and hands that login over
-(`lib/app/documents_provider.dart`); the provider keeps it encrypted with a key of the Android Keystore and keeps every
-renewal the core reports. The same JNI boundary hands the JVM to rustls-platform-verifier, which reqwest checks
-certificates with on Android – needed by the app itself too; its Kotlin part comes from the rustls project's Maven
-repository on GitHub. **Run 2026-11-13** in an emulator (Android Automotive 15, the only complete image at hand – no
-Files app there, so through the system's document picker): the app logs in (app password and OpenID Connect, kept
-across a restart), verifies certificates, and the provider lists, opens, writes, renames, moves and deletes into the
-Trash; files lacked rights until the core gave them their directory's. **OPEN**: a phone image or device and the real
-Files app; the system's browser in the OpenID Connect login; changes made elsewhere reach the Files app only
-when it asks again (no `changes` rounds or push yet); a file whose upload fails on close is dropped, not kept for
-another try; moving between stores; search (`FLAG_SUPPORTS_SEARCH`), recent files, thumbnails; a renewal in flight
-while the idle session closes (after a minute) is lost with it and ends the login.
+(`rust/src/provider/jni.rs`, MIT OR Apache-2.0, already a dependency of the HTTP client on Android).
+`KernoidDocumentsProvider` (Kotlin) shows one root per store, lists, opens (content fetched into the cache; written
+content uploaded when the file is closed), creates, renames, moves within a store and deletes into the store's Trash;
+vault items are listed as locked. It has a login of its own: the account page signs in once more with OpenID Connect
+and hands that login over (`lib/app/documents_provider.dart`); the provider keeps it encrypted with a key of the
+Android Keystore and keeps every renewal the core reports. The same JNI boundary hands the JVM to
+rustls-platform-verifier, which the SDK checks certificates with on Android – needed by the app itself too; its Kotlin
+part comes from the rustls project's Maven repository on GitHub. **Run 2026-11-13** in an emulator (Android Automotive
+15, the only complete image at hand – no Files app there, so through the system's document picker): the app logs in
+(app password and OpenID Connect, kept across a restart), verifies certificates, and the provider lists, opens,
+writes, renames, moves and deletes into the Trash; files lacked rights until the core gave them their directory's.
+**OPEN**: a phone image or device and the real Files app; the system's browser in the OpenID Connect login; changes
+made elsewhere reach the Files app only when it asks again (no `changes` rounds or push yet); a file whose upload
+fails on close is dropped, not kept for another try; moving between stores; search (`FLAG_SUPPORTS_SEARCH`), recent
+files, thumbnails; a renewal in flight while the idle session closes (after a minute) is lost with it and ends the
+login.
 
 **Windows (built 2026-11-04, not yet run on Windows):** the Cloud Files shell is Rust in the app's crate
 (`rust/src/provider/cloud_files.rs`, the calls to Windows in `cloud_files/system.rs` with the `windows` crate) and a
@@ -279,11 +281,11 @@ the order in which the vault and calendar parts follow mail.
 | UI | Flutter 3.50, Dart 3.14, its `widgets` layer only – no Material, no Cupertino (decided 2026-11-13); kernoid's own widgets in `lib/ui/` | BSD-3-Clause | one code base for five platforms, accessibility on all of them; the look is the web app's on every platform |
 | Dart ↔ Rust | flutter_rust_bridge 2.13 | MIT | async and streams in both directions |
 | Swift/Kotlin ↔ Rust | a C boundary by hand: JSON through two C functions (`rust/src/provider.rs`), JNI for Kotlin | MIT | chosen 2026-11-04 instead of UniFFI 0.32 (MPL-2.0, file-level copyleft) |
-| Kotlin ↔ Rust (built) | JSON messages over JNI, jni 0.22.4 | MIT OR Apache-2.0 | the core of the shells (`rust/src/provider.rs`); jni came already with reqwest on Android |
-| Certificates on Android | rustls-platform-verifier 0.7.1 and its Kotlin part 0.2.0 (the rustls project's Maven repository on GitHub) | MIT OR Apache-2.0 | reqwest's verifier; the JVM is handed to it at start, the Kotlin part's version checked against `rust/Cargo.lock` |
-| Async runtime, HTTP | tokio, reqwest 0.13 with rustls (AWS-LC, post-quantum key exchange preferred) – through kernoid's SDK | MIT/Apache-2.0, ISC | async – the engine waits on many transfers and push at once |
+| Kotlin ↔ Rust (built) | JSON messages over JNI, jni 0.22.4 | MIT OR Apache-2.0 | the core of the shells (`rust/src/provider.rs`); jni came already with the HTTP client on Android |
+| Certificates on Android | rustls-platform-verifier 0.7.1 and its Kotlin part 0.2.0 (the rustls project's Maven repository on GitHub) | MIT OR Apache-2.0 | the verifier of the SDK's HTTP client; the JVM is handed to it at start, the Kotlin part's version checked against `rust/Cargo.lock` |
+| Async runtime, HTTP | tokio, and kernoid's own HTTP/1.1 client `kernoid-http` (until 0.9 reqwest) with rustls (AWS-LC, post-quantum key exchange preferred) – through kernoid's SDK | MIT/Apache-2.0, ISC | async – the engine waits on many transfers and push at once |
 | Local state | SQLite | public domain | one file on every system |
-| Sign-in | OIDC with PKCE as a public client; tokens in the system's keychain | – | as KPR 0001 describes for apps |
+| Sign-in | OIDC with PKCE as a public client; tokens in the system's keychain | – | as KPR 0023, 1 describes for kernoid's apps |
 | Viewing files | pdfrx_engine 0.7 with pdfium_flutter 0.4 (PDFium, prebuilt and fetched at build time with its hash), the pages drawn by the app itself – pdfrx's viewer brings Material; text and pictures by Flutter | MIT; PDFium BSD-3-Clause/Apache-2.0 | audio and video go to another app of the system (decided 2026-11-04): no player on all five systems without LGPL libraries; share_plus 13.3 (BSD-3-Clause) for the share sheet on phones |
 | Dropping files | desktop_drop 0.8.4 – 0.9 needs a cross_file that file_selector does not take yet | Apache-2.0; on Linux dbus (MPL-2.0, file-level copyleft, Dart source unchanged) | moving inside the app with Flutter's own drag and drop |
 | Windows' Cloud Files, DPAPI | `windows` 0.62 (Microsoft), only built for Windows | MIT OR Apache-2.0 | the Explorer shell of section 5 |
@@ -302,7 +304,7 @@ All versions are exact and at least two weeks old when taken, as in kernoid.
 ## 9. Principles
 
 - Everything the apps can do, kernoid offers to every client – no private API for first-party apps.
-- No telemetry, no third-party services. Push (KPR 0007, decided 2026-10-30): UnifiedPush and Web Push need no
+- No telemetry, no third-party services. Push (KPR 0019, 8 to 12, decided 2026-10-30): UnifiedPush and Web Push need no
   setting; APNs and FCM only where the operator set their own keys or a relay – nothing by default, and falkOSS runs
   no relay for now.
 - English source strings, translations beside them (en, de).

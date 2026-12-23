@@ -27,12 +27,13 @@ under **MIT**.
 ## Build
 
 [Flutter](https://docs.flutter.dev/get-started/install) 3.50.0 and [rustup](https://rustup.rs). The app is put together
-from **kernoid's app kit** – Flutter packages in [kernoid/kernoid](https://github.com/kernoid/kernoid) (`kit/flutter/`,
-KPR 0011): the frame, mail, calendars, contacts, files, the look, the strings and the Rust side (`kernoid_bridge`, on
-kernoid's Rust SDK). `pubspec.yaml` takes them from the release of the same version; to build against a checkout of
-kernoid/kernoid beside this one, run `scripts/kit.sh` (it writes a `pubspec_overrides.yaml`, not tracked). Then
-`flutter run -d macos` (or `ios`, `linux`, `android`, `windows`); the first build compiles the Rust side, later ones
-only what changed. Linux needs `libgtk-3-dev`, `libwebkit2gtk-4.1-dev` and `libayatana-appindicator3-dev`.
+from **kernoid's app kit** – Flutter packages in [kernoid/kernoid](https://github.com/kernoid/kernoid)
+(`kit/flutter/`, KPR 0008, 18): the frame, mail, calendars, contacts, files, the look, the strings and the Rust side
+(`kernoid_bridge`, on kernoid's Rust SDK). `pubspec.yaml` takes them from the release of the same version; to build
+against a checkout of kernoid/kernoid beside this one, run `scripts/kit.sh` (it writes a `pubspec_overrides.yaml`, not
+tracked). Then `flutter run -d macos` (or `ios`, `linux`, `android`, `windows`); the first build compiles the Rust
+side, later ones only what changed. Linux needs `libgtk-3-dev`, `libwebkit2gtk-4.1-dev` and
+`libayatana-appindicator3-dev`.
 
 | Path | Content |
 |---|---|

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # kernoid's app for macOS, iOS, Linux, Android and Windows (docs/plan.md), put together from kernoid's app kit
-# (kit/flutter/ in kernoid/kernoid, KPR 0011) – the Rust side is the kit's package kernoid_bridge, built into the app by
-# kernoid_native (KPR 0011, 4). Dependencies are exact and at least two weeks old when taken.
+# (kit/flutter/ in kernoid/kernoid, KPR 0008, 18) – the Rust side is the kit's package kernoid_bridge, built into the
+# app by kernoid_native (KPR 0008, 21). Dependencies are exact and at least two weeks old when taken.
 name: kernoid
 description: "kernoid on desktops and phones: mail, calendars, contacts and files, from kernoid's app kit."
 publish_to: 'none'
@@ -13,8 +13,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  # kernoid's app kit (KPR 0011), from kernoid/kernoid at the release of the same version; the packages refer to each
-  # other by path there, so every one of them is named again below (dependency_overrides). To develop against a
+  # kernoid's app kit (KPR 0008, 18), from kernoid/kernoid at the release of the same version; the packages refer to
+  # each other by path there, so every one of them is named again below (dependency_overrides). To develop against a
   # checkout beside this one, `scripts/kit.sh` writes a pubspec_overrides.yaml (not tracked).
   kernoid_calendar:
     git:

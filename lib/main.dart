@@ -6,7 +6,7 @@ import 'package:kernoid_mail/kernoid_mail.dart';
 import 'package:kernoid_shell/kernoid_shell.dart';
 
 /// kernoid's app: the frame of kernoid's kit with mail, calendars, contacts and files – those the server offers are
-/// shown (KPR 0011). The packages are in kernoid/kernoid (`kit/flutter/`).
+/// shown (KPR 0008, 19). The packages are in kernoid/kernoid (`kit/flutter/`).
 const features = [MailFeature(), CalendarFeature(), ContactsFeature(), FilesFeature()];
 
 Future<void> main() => runKernoidApp(features: features);

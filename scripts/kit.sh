@@ -1,9 +1,9 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
 # Builds the app against a checkout of kernoid/kernoid beside this one (or KERNOID_DIR) instead of the release in
-# pubspec.yaml: writes pubspec_overrides.yaml – not tracked – naming every package of the kit by path. CI does the same
-# with the checkout of KERNOID_REF. Remove the file to go back to the release (and never commit a pubspec.lock made
-# with it).
+# pubspec.yaml: writes pubspec_overrides.yaml – not tracked – with a path for every package of the kit that pubspec.yaml
+# names. CI does the same with the checkout of KERNOID_REF. Remove the file to go back to the release (and never commit
+# a pubspec.lock made with it).
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 kernoid=$(cd "${KERNOID_DIR:-$here/../kernoid}" && pwd)
@@ -16,6 +16,8 @@ if command -v cygpath >/dev/null 2>&1; then kit=$(cygpath -m "$kit"); fi
   echo "dependency_overrides:"
   for package in "$kit"/kernoid_*; do
     name=$(basename "$package")
+    # Only what the app is made of: an override brings its package into the build, asked for or not.
+    grep -q "^  $name:" "$here/pubspec.yaml" || continue
     printf '  %s:\n    path: %s\n' "$name" "$package"
   done
 } >"$here/pubspec_overrides.yaml"

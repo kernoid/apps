@@ -7,7 +7,7 @@ Rules for working in this repository. This file is public: nothing personal goes
 
 The first-party apps of kernoid – one Flutter app for macOS, iOS, Linux, Android and Windows, with a Rust side. A
 falkOSS project. Since 0.5 the app is put together from **kernoid's app kit** – Flutter packages in kernoid/kernoid
-(`kit/flutter/`, KPR 0011): the frame (`kernoid_shell`), the features (`kernoid_mail`, `kernoid_calendar`,
+(`kit/flutter/`, KPR 0008, 18): the frame (`kernoid_shell`), the features (`kernoid_mail`, `kernoid_calendar`,
 `kernoid_contacts`, `kernoid_files`), the look (`kernoid_ui`), the strings (`kernoid_l10n`) and the Rust side
 (`kernoid_bridge`). Pages, widgets, strings and the bridge are changed there, with that repository's rules; here are
 `lib/main.dart` (which features), the platform folders with what belongs to this app bundle (the File Provider
@@ -62,8 +62,8 @@ layout and the checks.
 ## Building – what is not obvious
 
 - **Against the kit of a checkout:** `scripts/kit.sh` (kernoid/kernoid beside this checkout, or `KERNOID_DIR`) writes a
-  `pubspec_overrides.yaml` naming every package by path; CI does it with the checkout of `KERNOID_REF`. A change of the
-  kit and of the app go together without a release in between.
+  `pubspec_overrides.yaml` with a path for every package `pubspec.yaml` names; CI does it with the checkout of
+  `KERNOID_REF`. A change of the kit and of the app go together without a release in between.
 - Rust is pinned in the bridge's `rust/rust-toolchain.toml`; cargokit is told the same version in `rust/cargokit.yaml`, else it
   builds with whatever toolchain it finds. It runs `rustup run <version> cargo`, and cargo finds `rustc` on `PATH`: a
   Rust of Homebrew before `~/.cargo/bin` has no targets for iOS or Android, and the build fails with "can't find crate

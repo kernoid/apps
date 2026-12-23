@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: MIT
 # The app on all five platforms at once (docs/plan.md, 2): format and analysis of Dart, and a build for macOS, iOS
-# (simulator), Linux, Android and Windows – on kernoid's app kit (KPR 0011) as kernoid/kernoid has it at KERNOID_REF,
-# checked out beside the app (scripts/kit.sh); the kit's packages and their Rust side are checked there. Flutter comes
-# from its repository at the version named here, Rust from the bridge's rust-toolchain.toml. The licence check (REUSE)
-# and the sign-off (DCO) come from falkoss/starterpack, pinned by commit; actions are pinned by commit, with the version
-# as a comment.
+# (simulator), Linux, Android and Windows – on kernoid's app kit (KPR 0008, 18) as kernoid/kernoid has it at
+# KERNOID_REF, checked out beside the app (scripts/kit.sh); the kit's packages and their Rust side are checked there.
+# Flutter comes from its repository at the version named here, Rust from the bridge's rust-toolchain.toml. The licence
+# check (REUSE) and the sign-off (DCO) come from falkoss/starterpack, pinned by commit; actions are pinned by commit,
+# with the version as a comment.
 name: CI
 
 on:
