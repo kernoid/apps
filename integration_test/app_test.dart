@@ -65,11 +65,21 @@ Future<void> waitFor(WidgetTester tester, Finder finder, {Duration timeout = con
   throw TestFailure('not found in time: ${finder.describeMatch(Plurality.zero)}');
 }
 
+/// A window of this size, without the keyboard of a phone or tablet over it: what a test taps next would lie below it.
+void sized(WidgetTester tester, Size size) {
+  tester.view
+    ..physicalSize = size * tester.view.devicePixelRatio
+    ..viewInsets = FakeViewPadding.zero;
+  addTearDown(tester.view.reset);
+}
+
 /// Types into a field and checks it took the text: right after the app's first start the window may not take the
 /// keyboard yet, and the first text went nowhere – then it is typed again.
 Future<void> fill(WidgetTester tester, String key, String text) async {
   final field = find.byKey(ValueKey(key));
   final editable = find.descendant(of: field, matching: find.byType(EditableText));
+  // The field may be in a dialog that opens.
+  await waitFor(tester, field);
   for (var attempt = 0; attempt < 5; attempt++) {
     await tester.tap(field);
     await tester.enterText(field, text);
@@ -122,8 +132,7 @@ void main() {
         markTestSkipped('no KERNOID_TEST_SERVER');
         return;
       }
-      tester.view.physicalSize = size * tester.view.devicePixelRatio;
-      addTearDown(tester.view.reset);
+      sized(tester, size);
       await tester.pumpWidget(const KernoidApp(features: features));
       await waitFor(tester, find.byKey(const ValueKey('server')), timeout: const Duration(seconds: 60));
 
@@ -174,8 +183,7 @@ void main() {
         markTestSkipped('no KERNOID_TEST_INVITATION and KERNOID_TEST_CONTACT');
         return;
       }
-      tester.view.physicalSize = size * tester.view.devicePixelRatio;
-      addTearDown(tester.view.reset);
+      sized(tester, size);
       await signIn(tester, address, password);
 
       // The invitation among the next two weeks, answered from the event.
@@ -223,8 +231,7 @@ void main() {
       markTestSkipped('no KERNOID_TEST_INVITATION');
       return;
     }
-    tester.view.physicalSize = const Size(1280, 800) * tester.view.devicePixelRatio;
-    addTearDown(tester.view.reset);
+    sized(tester, const Size(1280, 800));
     await signIn(tester, address, password);
     final stamp = DateTime.now().millisecondsSinceEpoch % 100000;
 
@@ -311,8 +318,7 @@ void main() {
         markTestSkipped('no KERNOID_TEST_SERVER');
         return;
       }
-      tester.view.physicalSize = size * tester.view.devicePixelRatio;
-      addTearDown(tester.view.reset);
+      sized(tester, size);
       await signIn(tester, address, password);
       final nav = find.byKey(const ValueKey('nav-tasks'));
       if (nav.evaluate().isEmpty) {
@@ -384,16 +390,129 @@ void main() {
   }
 
   for (final (name, size) in [('wide', const Size(1280, 800)), ('phone', const Size(390, 844))]) {
+    testWidgets('an encrypted task list: made with the key unlocked, shut without it – $name', (tester) async {
+      if (server.isEmpty || recoveryCode.isEmpty) {
+        markTestSkipped('no KERNOID_TEST_RECOVERY_CODE');
+        return;
+      }
+      sized(tester, size);
+      await signIn(tester, address, password);
+      final list = 'Geheim ${DateTime.now().millisecondsSinceEpoch % 100000}';
+      final menu = find.byKey(const ValueKey('task-list-menu'));
+      final title = find.descendant(of: find.byType(KTopBar), matching: find.text(list));
+
+      await settledTap(tester, find.byKey(const ValueKey('nav-account')));
+      await settledTap(tester, find.byKey(const ValueKey('unlock-key')));
+      await fill(tester, 'recovery-code', recoveryCode);
+      await settledTap(tester, find.byKey(const ValueKey('unlock')));
+      await waitFor(tester, find.byKey(const ValueKey('lock-key')));
+      await settledTap(tester, find.byKey(const ValueKey('nav-tasks')));
+      await settledTap(tester, menu);
+      await settledTap(tester, find.byKey(const ValueKey('new-encrypted-list')));
+      await fill(tester, 'ask-text', list);
+      await shoot(tester, '$name-encrypted-list-new');
+      await settledTap(tester, find.byKey(const ValueKey('ask-confirm')));
+      await waitFor(tester, title);
+      await waitFor(tester, find.byKey(const ValueKey('add-task')));
+      await fill(tester, 'add-task', 'Nur für mich');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await waitFor(tester, inList('Nur für mich'));
+
+      // Another login has the key locked: the list says so, and shows its tasks once it is unlocked there.
+      await signOut(tester);
+      await signIn(tester, address, password);
+      await settledTap(tester, find.byKey(const ValueKey('nav-tasks')));
+      await waitFor(tester, menu);
+      if (name == 'phone') await settledTap(tester, find.byKey(const ValueKey('choose-task-list')));
+      await settledTap(tester, find.text(list));
+      await waitFor(tester, find.byKey(const ValueKey('unlock-tasks')));
+      expect(find.text('Nur für mich'), findsNothing);
+      await shoot(tester, '$name-encrypted-list-locked');
+      await settledTap(tester, find.byKey(const ValueKey('unlock-tasks')));
+      await fill(tester, 'recovery-code', recoveryCode);
+      await settledTap(tester, find.byKey(const ValueKey('unlock')));
+      await waitFor(tester, inList('Nur für mich'));
+      await shoot(tester, '$name-encrypted-list');
+
+      await settledTap(tester, menu);
+      await settledTap(tester, find.byKey(const ValueKey('delete-task-list')));
+      await settledTap(tester, find.byKey(const ValueKey('confirm-action')));
+      await waitGone(tester, find.text(list));
+    });
+  }
+
+  for (final (name, size) in [('wide', const Size(1280, 800)), ('phone', const Size(390, 844))]) {
+    testWidgets('pictures of the pages of tasks, notices and the calendar in every look – $name', (tester) async {
+      if (server.isEmpty || screenshots.isEmpty) {
+        markTestSkipped('no KERNOID_TEST_SCREENSHOTS');
+        return;
+      }
+      sized(tester, size);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final (phone, menu) = (name == 'phone', find.byKey(const ValueKey('task-list-menu')));
+      for (final language in ['en', 'de']) {
+        for (final look in Brightness.values) {
+          tester.platformDispatcher
+            ..localesTestValue = [Locale(language)]
+            ..platformBrightnessTestValue = look;
+          Future<void> picture(String page) => shoot(tester, 'look-$page-$name-$language-${look.name}');
+          Future<void> quiet() async {
+            await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1500)));
+            await tester.pump();
+            await waitGone(tester, find.byType(KSpinner));
+            await tester.pump();
+          }
+
+          await signIn(tester, address, password);
+          await settledTap(tester, find.byKey(const ValueKey('nav-tasks')));
+          await waitFor(tester, find.byKey(const ValueKey('add-task')));
+          await quiet();
+          await picture('tasks');
+          await settledTap(tester, menu);
+          await quiet();
+          await picture('tasks-menu');
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          await quiet();
+          await settledTap(tester, listRows.first);
+          await waitFor(tester, find.byKey(const ValueKey('save-task')));
+          await quiet();
+          await picture('task');
+          await settledTap(tester, find.byKey(const ValueKey('back')));
+          await waitFor(tester, menu);
+
+          await settledTap(tester, find.byKey(const ValueKey('nav-calendar')));
+          await quiet();
+          await picture('calendar');
+
+          await settledTap(tester, find.byKey(const ValueKey('nav-account')));
+          await waitFor(tester, find.byKey(const ValueKey('sign-out')));
+          await quiet();
+          await picture('account');
+          await settledTap(tester, find.byKey(ValueKey(phone ? 'open-notices' : 'nav-notifications')));
+          await waitFor(tester, find.byKey(const ValueKey('mark-all-read')));
+          await quiet();
+          await picture('notices');
+          if (phone) await settledTap(tester, find.byKey(const ValueKey('back')));
+          await signOut(tester);
+        }
+      }
+    });
+  }
+
+  for (final (name, size) in [('wide', const Size(1280, 800)), ('phone', const Size(390, 844))]) {
     testWidgets('the inbox of notices, reached and marked – $name', (tester) async {
       if (server.isEmpty) {
         markTestSkipped('no KERNOID_TEST_SERVER');
         return;
       }
-      tester.view.physicalSize = size * tester.view.devicePixelRatio;
-      addTearDown(tester.view.reset);
+      sized(tester, size);
       await signIn(tester, address, password);
       if (name == 'phone') await settledTap(tester, find.byKey(const ValueKey('nav-account')));
       final bell = find.byKey(ValueKey(name == 'phone' ? 'open-notices' : 'nav-notifications'));
+      for (var i = 0; i < 100 && bell.evaluate().isEmpty; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+        await tester.pump();
+      }
       if (bell.evaluate().isEmpty) {
         markTestSkipped('this server keeps no notices');
         return;
@@ -425,8 +544,7 @@ void main() {
       markTestSkipped('no KERNOID_TEST_SERVER');
       return;
     }
-    tester.view.physicalSize = const Size(1280, 800) * tester.view.devicePixelRatio;
-    addTearDown(tester.view.reset);
+    sized(tester, const Size(1280, 800));
     await signIn(tester, address, password);
     final stamp = DateTime.now().millisecondsSinceEpoch % 100000;
     final title = 'Serie $stamp';
@@ -500,8 +618,7 @@ void main() {
         markTestSkipped('no KERNOID_TEST_SERVER');
         return;
       }
-      tester.view.physicalSize = size * tester.view.devicePixelRatio;
-      addTearDown(tester.view.reset);
+      sized(tester, size);
       await signIn(tester, address, password);
       await waitFor(tester, listRows);
       await shoot(tester, 'tour-$name-mail');
@@ -526,8 +643,7 @@ void main() {
       markTestSkipped('no KERNOID_TEST_SERVER');
       return;
     }
-    tester.view.physicalSize = const Size(1280, 800) * tester.view.devicePixelRatio;
-    addTearDown(tester.view.reset);
+    sized(tester, const Size(1280, 800));
     await signIn(tester, address, password);
     await waitFor(tester, listRows);
     final l = AppLocalizations.of(tester.element(listRows.first));
@@ -589,8 +705,7 @@ void main() {
       markTestSkipped('no KERNOID_TEST_SERVER');
       return;
     }
-    tester.view.physicalSize = const Size(1280, 800) * tester.view.devicePixelRatio;
-    addTearDown(tester.view.reset);
+    sized(tester, const Size(1280, 800));
     await signIn(tester, address, password);
     await waitFor(tester, listRows);
     final stamp = DateTime.now().millisecondsSinceEpoch % 100000;
@@ -644,8 +759,7 @@ void main() {
       markTestSkipped('no KERNOID_TEST_SERVER');
       return;
     }
-    tester.view.physicalSize = const Size(390, 844) * tester.view.devicePixelRatio;
-    addTearDown(tester.view.reset);
+    sized(tester, const Size(390, 844));
     await signIn(tester, address, password);
     await waitFor(tester, listRows);
     final folder = 'Handy ${DateTime.now().millisecondsSinceEpoch % 100000}';
@@ -677,8 +791,7 @@ void main() {
       markTestSkipped('no KERNOID_TEST_SERVER');
       return;
     }
-    tester.view.physicalSize = const Size(1280, 800) * tester.view.devicePixelRatio;
-    addTearDown(tester.view.reset);
+    sized(tester, const Size(1280, 800));
     await signIn(tester, address, password);
     await settledTap(tester, find.byKey(const ValueKey('nav-files')));
     await waitFor(tester, find.byKey(const ValueKey('file-Notizen.txt')));
@@ -818,8 +931,7 @@ void main() {
       markTestSkipped('no KERNOID_TEST_SERVER');
       return;
     }
-    tester.view.physicalSize = const Size(1280, 800) * tester.view.devicePixelRatio;
-    addTearDown(tester.view.reset);
+    sized(tester, const Size(1280, 800));
     await signIn(tester, address, password);
     await settledTap(tester, find.byKey(const ValueKey('nav-files')));
     await waitFor(tester, find.byKey(const ValueKey('file-Notizen.txt')));
@@ -851,6 +963,9 @@ void main() {
       await settledTap(tester, find.byKey(const ValueKey('back')));
       await waitGone(tester, find.byKey(const ValueKey('viewer')));
     }
+
+    // Rows are dragged with a mouse, on a computer.
+    if (!SyncFolders.available) return;
 
     // Two folders; one dragged into the other, and back to the top by the trail.
     final stamp = DateTime.now().millisecondsSinceEpoch % 100000;
@@ -946,8 +1061,7 @@ void main() {
       return;
     }
 
-    tester.view.physicalSize = const Size(1280, 800) * tester.view.devicePixelRatio;
-    addTearDown(tester.view.reset);
+    sized(tester, const Size(1280, 800));
     addTearDown(() => tester.runAsync(KeptLogin.forget));
     await tester.runAsync(() async => KeptLogin.keep(await tokenLogin(47617)));
     await tester.pumpWidget(const KernoidApp(features: features));
@@ -1056,12 +1170,12 @@ void main() {
       markTestSkipped('no KERNOID_TEST_SERVER');
       return;
     }
-    tester.view.physicalSize = const Size(1280, 800) * tester.view.devicePixelRatio;
-    addTearDown(tester.view.reset);
+    sized(tester, const Size(1280, 800));
     await signIn(tester, address, password);
     await settledTap(tester, find.byKey(const ValueKey('nav-files')));
     await waitFor(tester, find.byKey(const ValueKey('file-Notizen.txt')));
-    expect(find.byKey(const ValueKey('upload-folder')), findsOneWidget);
+    // The pickers of phones and tablets give no directories.
+    expect(find.byKey(const ValueKey('upload-folder')), SyncFolders.available ? findsOneWidget : findsNothing);
     Finder row(String name) => find.byKey(ValueKey('file-$name'));
 
     // Through the bridge – the system's folder dialog and dropping are out of the test's reach; the page calls the same.
@@ -1107,8 +1221,7 @@ void main() {
       markTestSkipped('no KERNOID_TEST_SERVER, or not a desktop');
       return;
     }
-    tester.view.physicalSize = const Size(1280, 800) * tester.view.devicePixelRatio;
-    addTearDown(tester.view.reset);
+    sized(tester, const Size(1280, 800));
     await signIn(tester, address, password);
     await settledTap(tester, find.byKey(const ValueKey('nav-account')));
     final account = (await tester.runAsync(() => Kernoid.login(server: server, address: address, password: password)))!;
@@ -1173,8 +1286,7 @@ void main() {
       markTestSkipped('no KERNOID_TEST_SERVER');
       return;
     }
-    tester.view.physicalSize = const Size(390, 844) * tester.view.devicePixelRatio;
-    addTearDown(tester.view.reset);
+    sized(tester, const Size(390, 844));
     await signIn(tester, address, password);
     await settledTap(tester, find.byKey(const ValueKey('nav-files')));
     await waitFor(tester, find.byKey(const ValueKey('file-Notizen.txt')));
@@ -1197,8 +1309,7 @@ void main() {
         markTestSkipped('no KERNOID_TEST_SERVER');
         return;
       }
-      tester.view.physicalSize = size * tester.view.devicePixelRatio;
-      addTearDown(tester.view.reset);
+      sized(tester, size);
       await signIn(tester, address, password);
       await settledTap(tester, find.byKey(const ValueKey('nav-account')));
       await waitFor(tester, find.byKey(const ValueKey('vacation-on')));
@@ -1241,8 +1352,7 @@ void main() {
       markTestSkipped('no KERNOID_TEST_SERVER');
       return;
     }
-    tester.view.physicalSize = const Size(1280, 800) * tester.view.devicePixelRatio;
-    addTearDown(tester.view.reset);
+    sized(tester, const Size(1280, 800));
     await signIn(tester, address, password);
     final subject = 'Rückfrage ${DateTime.now().millisecondsSinceEpoch % 100000}';
 
@@ -1337,8 +1447,7 @@ void main() {
       markTestSkipped('no KERNOID_TEST_SERVER');
       return;
     }
-    tester.view.physicalSize = const Size(1280, 1000) * tester.view.devicePixelRatio;
-    addTearDown(tester.view.reset);
+    sized(tester, const Size(1280, 1000));
     // The app's login is ended and forgotten however the test ends; resuming it here would rotate its refresh token
     // under the app – kernoid then ends the login.
     addTearDown(() => tester.runAsync(KeptLogin.forget));
@@ -1421,8 +1530,7 @@ void main() {
       markTestSkipped('no KERNOID_TEST_NEW_ADDRESS');
       return;
     }
-    tester.view.physicalSize = const Size(1280, 800) * tester.view.devicePixelRatio;
-    addTearDown(tester.view.reset);
+    sized(tester, const Size(1280, 800));
     await signIn(tester, newAddress, newPassword);
     await tester.tap(find.byKey(const ValueKey('nav-account')));
     await waitFor(tester, find.byKey(const ValueKey('sign-out')));
@@ -1431,14 +1539,11 @@ void main() {
     await waitFor(tester, find.byWidgetPredicate((w) => states.contains(w.key)));
     if (make.evaluate().isNotEmpty) {
       await shoot(tester, 'key-none');
-      await tester.ensureVisible(make);
-      await tester.pump();
-      await tester.tap(make);
+      await settledTap(tester, make);
       await waitFor(tester, find.byKey(const ValueKey('the-recovery-code')), timeout: const Duration(seconds: 60));
       await shoot(tester, 'key-recovery-code');
-      await tester.tap(find.byKey(const ValueKey('recovery-kept')));
-      await tester.pump();
-      await tester.tap(find.byKey(const ValueKey('recovery-done')));
+      await settledTap(tester, find.byKey(const ValueKey('recovery-kept')));
+      await settledTap(tester, find.byKey(const ValueKey('recovery-done')));
       await waitFor(tester, find.byKey(const ValueKey('lock-key')));
       await shoot(tester, 'key-unlocked');
     }
@@ -1449,8 +1554,7 @@ void main() {
       markTestSkipped('no KERNOID_TEST_RECOVERY_CODE');
       return;
     }
-    tester.view.physicalSize = const Size(1280, 800) * tester.view.devicePixelRatio;
-    addTearDown(tester.view.reset);
+    sized(tester, const Size(1280, 800));
     await signIn(tester, address, password);
 
     // Locked, the encrypted message in Sent shows nothing of itself.
@@ -1558,17 +1662,27 @@ Finder menuItem(String label) => find.byKey(ValueKey('menu-$label'));
 Future<void> settledTap(WidgetTester tester, Finder finder) async {
   // What is to be tapped may come a frame or a request later, and lie below the visible part of a page.
   await waitFor(tester, finder);
-  final screen = Offset.zero & tester.view.physicalSize / tester.view.devicePixelRatio;
-  if (!screen.contains(tester.getCenter(finder.first))) await tester.ensureVisible(finder.first);
-  Offset? last;
-  for (var i = 0; i < 40; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-    final now = tester.getCenter(finder.first);
-    if (now == last) break;
-    last = now;
+  // Again when it is out of reach once all stands still: what loads above it on the page pushes it down.
+  for (var attempt = 0; attempt < 4; attempt++) {
+    final screen = Offset.zero & tester.view.physicalSize / tester.view.devicePixelRatio;
+    if (attempt > 0 || !screen.contains(tester.getCenter(finder.first))) await tester.ensureVisible(finder.first);
+    Offset? last;
+    for (var i = 0; i < 40; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump(const Duration(milliseconds: 100));
+      final now = tester.getCenter(finder.first);
+      if (now == last) break;
+      last = now;
+    }
+    if (finder.first.hitTestable().evaluate().isNotEmpty) break;
   }
-  await tester.pump(const Duration(milliseconds: 100));
   await tester.tap(finder.first);
+}
+
+Future<void> signOut(WidgetTester tester) async {
+  await settledTap(tester, find.byKey(const ValueKey('nav-account')));
+  await settledTap(tester, find.byKey(const ValueKey('sign-out')));
+  await waitFor(tester, find.byKey(const ValueKey('sign-in')));
 }
 
 Future<void> signIn(WidgetTester tester, String address, String password) async {

@@ -98,7 +98,8 @@ layout and the checks.
 - Android in CI builds for arm64 only and without debug info; the runner needs disk space freed first.
 - `integration_test/app_test.dart` runs the app against a real kernoid – how is in its head. Too many failed logins
   lock an address for some minutes (HTTP 429). On macOS the app's sandbox puts screenshots below
-  `~/Library/Containers/dev.kernoid.kernoid/Data/tmp/`.
+  `~/Library/Containers/dev.kernoid.kernoid/Data/tmp/`. In an iOS simulator (`-d <its id>`) it needs no window in front,
+  and screenshots go to the directory named; what needs a desktop is skipped there.
 
 ## Checks
 

@@ -18,8 +18,12 @@ and `keystore`, `kernoid-crypt` with `openpgp` and `kernoid-spaces` with `vault`
   and, after a question that says how many tasks go with it, deleted –, tasks added in one line or with notes, due date,
   priority, reminder and repetition, subtasks, ticking off (of a series one instance; then the next is to do), moving to
   another list. What is open comes first, what is done is folded away, what is overdue stands out. Changes made
-  elsewhere show by themselves; reminders show while the app is open. Tasks of an end-to-end encrypted list are not
-  shown yet: the app says so in its place.
+  elsewhere show by themselves; reminders show while the app is open.
+- **End-to-end encrypted task lists and calendars:** with the account's key unlocked they are read and changed, and lists
+  made; with it locked the app says so and unlocks. kernoid reads nothing in them: it sends no reminders and no
+  invitations, and what is in them stays there. An encrypted calendar is made in the web app; a series in one changes
+  only as a whole.
+- **Mail, calendar, contacts and files show new mail and changes made elsewhere by themselves**, without pulling.
 - **Notifications**, where the server keeps them: the inbox of notices from kernoid and from programs built on it, behind
   a bell with the number of unread ones – on a phone behind the account. A notice is marked read or unread, deleted, or
   opened: a reminder leads to its task, others to their page or their link in the browser. On the account page one
@@ -37,6 +41,12 @@ and `keystore`, `kernoid-crypt` with `openpgp` and `kernoid-spaces` with `vault`
 - Building on Linux no longer needs `libsecret-1-dev`.
 - `scripts/kit.sh` overrides only the packages of the kit that `pubspec.yaml` names – not the kit's others, like the
   SDK for apps by others, which would come into the build with it.
+
+### Fixed
+
+- **On phones and tablets** the bar on top had to share its height with the system's status bar: on an iPhone hardly
+  anything was left of it. Beside the side bar of a tablet, mail and files lay below the status bar.
+- The trail of a folder begins at the left; people in mail have the initials and the colour the web app gives them.
 
 ### Upgrading
 
