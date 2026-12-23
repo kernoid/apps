@@ -177,20 +177,23 @@ What blocked the shells (2026-11-04), and where they stand:
   library (`build-rust.sh`, a build phase). One domain per store (its identifier the store's id); the top of a store
   is the root container, its Trash the trash container. The working set is the whole store: changes come from
   `FileNode/changes` with kernoid's state as the anchor (too old: the system enumerates again). Deleting outside the
-  Trash moves into kernoid's Trash, as the SDK's `sync` does; deleting in the Trash destroys. The app turns it on in the
-  account ("Files in Finder", `lib/app/file_provider.dart`, the channel `dev.kernoid.kernoid/fileprovider`): it signs
-  in once more in the browser and hands that login to the extension through the shared keychain – never its own,
-  since kernoid rotates refresh tokens. The system may run the extension of each domain in a process of its own, so
-  the extension's calls hold a lock in the app group's container, the core renews nothing in the background
-  (`renew: false`), and a process opens again with the newest kept login when it changed or the access token expired.
+  Trash moves into kernoid's Trash, as the SDK's `sync` does – in somebody else's store into the owner's, seen or not;
+  deleting in the Trash destroys. The app turns it on in the account ("Files in Finder", `lib/app/file_provider.dart`,
+  the channel `dev.kernoid.kernoid/fileprovider`): it signs in once more in the browser and hands that login to the
+  extension through the shared keychain – never its own, since kernoid rotates refresh tokens. The system may run the
+  extension of each domain in a process of its own, so the extension's calls hold a lock in the app group's container
+  – content on its way only while its session is taken (2026-12-24), so that a large file holds up nothing –, the core
+  renews nothing in the background (`renew: false`), and a process opens again with the newest kept login when it
+  changed or the access token expired.
   The groups need a team: `Signing.xcconfig` (`KERNOID_SIGNED`) picks the entitlements with or without them, and
   unsigned builds – CI's – take those without.
   **OPEN**: running and testing it with a team (a maintainer's personal one until falkOSS's); vaults (shown locked –
-  their key from a `device:` copy in the keychain group, section 6); the calls one after another under the lock, so a
-  long download holds up the other domains; changes from the server reach the system only when it asks or the app
-  signals (after its own file list loads) – push to the extension; progress and cancelling of transfers; the
-  extension's memory limit on iOS; a domain per store of one account only (several accounts); the name of the
-  trash container (English only); whether the system really runs the domains in processes of their own.
+  their key from a `device:` copy in the keychain group, section 6); files in vaults on spaces still go one after
+  another under the lock, as the device's store of vaults is written by one process at a time; changes from the server
+  reach the system only when it asks or the app signals (after its own file list loads) – push to the extension;
+  progress and cancelling of transfers; the extension's memory limit on iOS; a domain per store of one account only
+  (several accounts); the name of the trash container (English only); whether the system really runs the domains in
+  processes of their own.
 - **Besides the shells:** a folder kept in step by the app itself, on every desktop (Linux's row above) – the SDK's `sync`
   in the app's process through the bridge, a round every few minutes and on demand, a folder chosen per store in the
   account (`lib/app/sync_folders.dart`, begun 2026-11-04). On macOS the sandbox gives `files.user-selected.read-write`

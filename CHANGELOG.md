@@ -5,7 +5,7 @@ What changes from release to release of kernoid's apps. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org) and
 go with kernoid's – the apps 0.2.0 belong to kernoid 0.2.0.
 
-## [0.10.0] – DATE
+## [0.10.0] – 2026-12-23
 
 Belongs to kernoid 0.10.0. The apps had no release 0.9.0: what was prepared for it is part of this one. The app is built
 on kernoid's app kit 0.10.0, whose Rust SDK has fewer crates – the bridge takes `kernoid-client` with its features `sync`
@@ -46,12 +46,28 @@ and `keystore`, `kernoid-crypt` with `openpgp` and `kernoid-spaces` with `vault`
   and before a change of the rhythm loses some, the app says how many and asks.
 - Files attached to events and tasks and the pictures of contacts, which the web app shows, are not shown here yet; they
   stay when the app changes what they belong to.
+- **Signing out takes the stores out of Finder, the Files app and Explorer** and ends the logins made for them; copies
+  opened in other apps are removed then, and at the next start.
+- Leaving a message that is not sent yet asks first.
 - Building on Linux no longer needs `libsecret-1-dev`.
 - `scripts/kit.sh` overrides only the packages of the kit that `pubspec.yaml` names – not the kit's others, like the
   SDK for apps by others, which would come into the build with it.
 
 ### Fixed
 
+- **What is deleted in a folder somebody shared goes into the owner's trash** – in the app, in folders kept in step and in
+  the system's file manager, where it was destroyed when that trash did not show. The app asks before anything goes for
+  good; what may not be deleted shows again in Finder and the Files app.
+- **A message goes out as the app showed it:** if it turns out not to be encrypted after all, the app asks first.
+- **An encrypted message is shown to be from the address it was delivered from.** Another sender named inside is a warning.
+- Moving, deleting and emptying in mail concern the mailbox shown; an email that is in others stays there.
+- **Finder and the Files app: a large file on its way no longer holds up everything else** in every store; only files in
+  vaults on spaces still go one after another. (Files in Finder needs a signed build.)
+- A round of folder sync or a file going into or out of a vault no longer keeps mail and calendars waiting; one folder that
+  fails does not keep the others from being synced, and a folder that is gone deletes nothing at kernoid.
+- On desktops a file that would run a program is saved, not opened.
+- Changing a contact keeps labels and values the app does not show; changing an event keeps answers and roles.
+- Days in the calendar begin at midnight across changes of the clock.
 - **On phones and tablets** the bar on top had to share its height with the system's status bar: on an iPhone hardly
   anything was left of it. Beside the side bar of a tablet, mail and files lay below the status bar.
 - An event made in another time zone moved by the hours between when anything in it was changed.

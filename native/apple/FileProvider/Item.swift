@@ -59,7 +59,12 @@ final class Item: NSObject, NSFileProviderItem {
       if directory && may("add") { capabilities.insert(.allowsAddingSubItems) }
       if !directory && may("write") { capabilities.insert(.allowsWriting) }
       if may("rename") { capabilities.formUnion([.allowsRenaming, .allowsReparenting]) }
-      if may("delete") { capabilities.formUnion([.allowsDeleting, .allowsTrashing]) }
+      if may("delete") {
+        capabilities.insert(.allowsDeleting)
+        // Without a Trash in sight – a store of somebody else, a vault – there is nowhere to move it: the system
+        // deletes instead, and the core puts it into the Trash there.
+        if trash != nil && !Item.inVault(id) { capabilities.insert(.allowsTrashing) }
+      }
     }
     self.capabilities = capabilities
 
@@ -69,6 +74,9 @@ final class Item: NSObject, NSFileProviderItem {
     itemVersion = NSFileProviderItemVersion(contentVersion: Data(content.utf8), metadataVersion: Data(version.utf8))
     super.init()
   }
+
+  /// Whether an id names something in a vault on a space (rust/src/provider/spaces.rs: `s|<vault>|<stream>`).
+  static func inVault(_ id: String) -> Bool { id.hasPrefix("s|") }
 
   /// The system's identifier of a parent: the root container for the top, the trash container for the Trash.
   static func identifier(of parent: String?, trash: String?) -> NSFileProviderItemIdentifier {

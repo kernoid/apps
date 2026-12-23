@@ -39,8 +39,9 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension {
   ) -> Progress {
     run(completionHandler: { completionHandler(nil, nil, $0) }) {
       let file = try self.temporary().appendingPathComponent(UUID().uuidString)
-      let answer = try Core.shared.call(
-        "fetch", ["store": self.store, "id": itemIdentifier.rawValue, "to": file.path])
+      let answer = try self.carry(
+        "fetch", ["store": self.store, "id": itemIdentifier.rawValue, "to": file.path],
+        inVault: Item.inVault(itemIdentifier.rawValue))
       completionHandler(file, try self.item(from: answer), nil)
     }
   }
@@ -72,7 +73,10 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension {
         arguments["from"] = file.path
       }
       defer { if let staged { try? FileManager.default.removeItem(at: staged) } }
-      let answer = try Core.shared.call("create", arguments)
+      let answer =
+        directory
+        ? try Core.shared.call("create", arguments)
+        : try self.carry("create", arguments, inVault: try self.isVault(arguments["parent"] as? String))
       completionHandler(try self.item(from: answer), [], false, nil)
     }
   }
@@ -89,7 +93,10 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension {
         arguments["parent"] = try self.parent(item.parentItemIdentifier)
       }
       if changedFields.contains(.contents), let newContents { arguments["from"] = newContents.path }
-      let answer = try Core.shared.call("modify", arguments)
+      let answer =
+        arguments["from"] == nil
+        ? try Core.shared.call("modify", arguments)
+        : try self.carry("modify", arguments, inVault: Item.inVault(item.itemIdentifier.rawValue))
       // Dates, tags and the like are not kept by kernoid: taken as they are, not asked for again.
       completionHandler(try self.item(from: answer), [], false, nil)
     }
@@ -101,13 +108,18 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension {
     completionHandler: @escaping (Error?) -> Void
   ) -> Progress {
     run(completionHandler: completionHandler) {
-      // Deleted outside the Trash (`rm`, say): into kernoid's Trash, as kernoid-sync does – deleted in the Trash: for
-      // good.
+      // Deleted outside the Trash (`rm`, say): into kernoid's Trash, as kernoid-sync does – in somebody else's store
+      // too, whose Trash this account may not see. Deleted in the Trash: for good.
       let answer = try Core.shared.call("item", ["store": self.store, "id": identifier.rawValue])
       let parent = (answer["item"] as? [String: Any])?["parent"] as? String
       let trash = try self.trash()
-      let forever = trash == nil || (parent != nil && parent == trash)
-      _ = try Core.shared.call("delete", ["store": self.store, "id": identifier.rawValue, "forever": forever])
+      let forever = trash != nil && parent == trash
+      do {
+        _ = try Core.shared.call("delete", ["store": self.store, "id": identifier.rawValue, "forever": forever])
+      } catch let error as CoreError where error.message.hasPrefix("not deleted:") {
+        // It stays at kernoid: the system shows it again.
+        throw NSError.fileProviderErrorForRejectedDeletion(of: try self.item(from: answer))
+      }
       completionHandler(nil)
     }
   }
@@ -159,6 +171,19 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension {
   }
 
   // MARK: Translating
+
+  /// An `op` with content: beside everything else, except in a vault on a space (`Core.transfer`).
+  private func carry(_ op: String, _ arguments: [String: Any], inVault: Bool) throws -> [String: Any] {
+    inVault ? try Core.shared.call(op, arguments) : try Core.shared.transfer(op, arguments)
+  }
+
+  /// Whether what is made in the directory `id` (none: the top) lies in a vault.
+  private func isVault(_ id: String?) throws -> Bool {
+    guard let id else { return false }
+    if Item.inVault(id) { return true }
+    let answer = try Core.shared.call("item", ["store": store, "id": id])
+    return (answer["item"] as? [String: Any])?["vault"] as? String != nil
+  }
 
   private func item(_ identifier: NSFileProviderItemIdentifier) throws -> Item {
     switch identifier {
