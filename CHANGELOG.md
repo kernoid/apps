@@ -7,31 +7,31 @@ go with kernoid's – the apps 0.2.0 belong to kernoid 0.2.0.
 
 ## [0.10.0] – DATE
 
-Belongs to kernoid 0.10.0. The app is built on kernoid's app kit 0.10.0, whose Rust side speaks HTTP through kernoid's
-own client (`kernoid-http`) instead of reqwest. The app's features stay mail, calendars, contacts and files; kernoid's
-tasks, new in 0.10.0, and its notifications are not in the app yet.
+Belongs to kernoid 0.10.0. The apps had no release 0.9.0: what was prepared for it is part of this one. The app is built
+on kernoid's app kit 0.10.0, whose Rust SDK has fewer crates – the bridge takes `kernoid-client` with its features `sync`
+and `keystore`, `kernoid-crypt` with `openpgp` and `kernoid-spaces` with `vault` (until 0.8 `kernoid-sync`,
+`kernoid-e2e` and `kernoid-vault`) – and speaks HTTP through kernoid's own client (`kernoid-http`) instead of reqwest.
 
-### Changed
+### Added
 
-- **Every new vault is one on a space.** The button for a new vault is there when kernoid runs its relay and the login
-  is through the browser (OpenID Connect); a login with an app password offers none. Vaults of the OpenPGP kind open as
-  before and move onto a space from their menu.
-- `scripts/kit.sh` overrides only the packages of the kit that `pubspec.yaml` names – not the kit's others, like the
-  SDK for apps by others, which would come into the build with it.
-
-## [0.9.0] – DATE
-
-Belongs to kernoid 0.9.0. The app is built on kernoid's app kit 0.9.0, whose Rust SDK has fewer crates: the bridge
-takes `kernoid-client` with its features `sync` and `keystore`, `kernoid-crypt` with `openpgp` and `kernoid-spaces`
-with `vault` (until 0.8 `kernoid-sync`, `kernoid-e2e` and `kernoid-vault`). The app's features stay mail, calendars,
-contacts and files.
+- **Tasks**, where the server offers them (kernoid 0.10.0): the task lists one reaches, shared ones too – made, renamed
+  and, after a question that says how many tasks go with it, deleted –, tasks added in one line or with notes, due date,
+  priority, reminder and repetition, subtasks, ticking off (of a series one instance; then the next is to do), moving to
+  another list. What is open comes first, what is done is folded away, what is overdue stands out. Changes made
+  elsewhere show by themselves; reminders show while the app is open. Tasks of an end-to-end encrypted list are not
+  shown yet: the app says so in its place.
 
 ### Changed
 
 - The login is kept in the system's key store by the kit's own code instead of flutter_secure_storage – the Keychain on
   macOS and iOS, the Credential Manager on Windows, the Secret Service on Linux through kernoid's own D-Bus client, the
   Android Keystore – and the icons come from the kit's own font (`KIcons`) instead of lucide_icons_flutter.
+- **Every new vault is one on a space.** The button for a new vault is there when kernoid runs its relay and the login
+  is through the browser (OpenID Connect); a login with an app password offers none. Vaults of the OpenPGP kind open as
+  before and move onto a space from their menu.
 - Building on Linux no longer needs `libsecret-1-dev`.
+- `scripts/kit.sh` overrides only the packages of the kit that `pubspec.yaml` names – not the kit's others, like the
+  SDK for apps by others, which would come into the build with it.
 
 ### Upgrading
 

@@ -8,7 +8,7 @@ Rules for working in this repository. This file is public: nothing personal goes
 The first-party apps of kernoid – one Flutter app for macOS, iOS, Linux, Android and Windows, with a Rust side. A
 falkOSS project. Since 0.5 the app is put together from **kernoid's app kit** – Flutter packages in kernoid/kernoid
 (`kit/flutter/`, KPR 0008, 18): the frame (`kernoid_shell`), the features (`kernoid_mail`, `kernoid_calendar`,
-`kernoid_contacts`, `kernoid_files`), the look (`kernoid_ui`), the strings (`kernoid_l10n`) and the Rust side
+`kernoid_tasks`, `kernoid_contacts`, `kernoid_files`), the look (`kernoid_ui`), the strings (`kernoid_l10n`) and the Rust side
 (`kernoid_bridge`). Pages, widgets, strings and the bridge are changed there, with that repository's rules; here are
 `lib/main.dart` (which features), the platform folders with what belongs to this app bundle (the File Provider
 extension, the DocumentsProvider, Explorer's registration, icons, entitlements), the integration test and the release. What the apps will be and in which order is in [docs/plan.md](docs/plan.md); the README has the

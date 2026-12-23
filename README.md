@@ -8,7 +8,7 @@ under **MIT**.
 > passkey, a password or a second factor; kept in the system's key store) or with an app password, mail (mailboxes, messages, reading; writing plain
 > text with Cc and Bcc, replies, forwards and files attached) with end-to-end encryption (the key made here, unlocked with the recovery code; encrypted and signed whenever
 > every recipient has a key), calendars (two weeks as a list of days; events made, changed, deleted and answered),
-> contacts (search; made, changed, deleted; writing to one) and files (stores, directories, saving a file) on macOS,
+> tasks (lists, shared ones too; subtasks, repetitions, reminders while the app is open), contacts (search; made, changed, deleted; writing to one) and files (stores, directories, saving a file) on macOS,
 > iOS, Linux, Android and Windows.
 > Nothing to install yet. What the apps will be and how they are built is in [docs/plan.md](docs/plan.md).
 
@@ -28,7 +28,7 @@ under **MIT**.
 
 [Flutter](https://docs.flutter.dev/get-started/install) 3.50.0 and [rustup](https://rustup.rs). The app is put together
 from **kernoid's app kit** – Flutter packages in [kernoid/kernoid](https://github.com/kernoid/kernoid)
-(`kit/flutter/`, KPR 0008, 18): the frame, mail, calendars, contacts, files, the look, the strings and the Rust side
+(`kit/flutter/`, KPR 0008, 18): the frame, mail, calendars, tasks, contacts, files, the look, the strings and the Rust side
 (`kernoid_bridge`, on kernoid's Rust SDK). `pubspec.yaml` takes them from the release of the same version; to build
 against a checkout of kernoid/kernoid beside this one, run `scripts/kit.sh` (it writes a `pubspec_overrides.yaml`, not
 tracked). Then `flutter run -d macos` (or `ios`, `linux`, `android`, `windows`); the first build compiles the Rust

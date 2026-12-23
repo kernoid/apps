@@ -3,7 +3,7 @@
 # (kit/flutter/ in kernoid/kernoid, KPR 0008, 18) – the Rust side is the kit's package kernoid_bridge, built into the
 # app by kernoid_native (KPR 0008, 21). Dependencies are exact and at least two weeks old when taken.
 name: kernoid
-description: "kernoid on desktops and phones: mail, calendars, contacts and files, from kernoid's app kit."
+description: "kernoid on desktops and phones: mail, calendars, tasks, contacts and files, from kernoid's app kit."
 publish_to: 'none'
 version: 0.9.0+14
 
@@ -47,6 +47,11 @@ dependencies:
       url: https://github.com/kernoid/kernoid
       ref: v0.9.0
       path: kit/flutter/kernoid_shell
+  kernoid_tasks:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.9.0
+      path: kit/flutter/kernoid_tasks
 
 dev_dependencies:
   flutter_lints: 6.0.0
@@ -102,6 +107,11 @@ dependency_overrides:
       url: https://github.com/kernoid/kernoid
       ref: v0.9.0
       path: kit/flutter/kernoid_shell
+  kernoid_tasks:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.9.0
+      path: kit/flutter/kernoid_tasks
   kernoid_ui:
     git:
       url: https://github.com/kernoid/kernoid

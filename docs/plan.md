@@ -19,7 +19,7 @@ kernoid is split along one line – **open protocols** – with one shared clien
 | Flutter SDK | `kernoid/kernoid` (`kit/flutter/kernoid_sdk`, since 0.10.0) | MIT | for Flutter apps by others, in Dart alone; this app does not use it |
 | **Apps** | `kernoid/apps` (this one) | **MIT** | one Flutter app for macOS, iOS, Linux, Android and Windows |
 
-- The apps speak JMAP (mail, calendars, contacts, files with `FileNode`), WebDAV, CalDAV/CardDAV and OIDC – through
+- The apps speak JMAP (mail, calendars, tasks, contacts, files with `FileNode`), WebDAV, CalDAV/CardDAV and OIDC – through
   the Rust SDK, which is written from the specifications and kernoid's KPRs (their text is CC BY 4.0).
 - The SDK lives beside the server so that a protocol change lands in one commit with its server side and is tested
   against the real server in CI. It is a workspace of its own with its own lock file and a `deny.toml` that admits
@@ -49,7 +49,7 @@ be ordered (native parts, polish, store release), the priority is:
 4. **Android**
 5. **Windows**
 
-**Feature parity:** the mobile apps can do everything the desktop apps can – mail, calendars, contacts, files with
+**Feature parity:** the mobile apps can do everything the desktop apps can – mail, calendars, tasks, contacts, files with
 sharing, links and versions, and the user's own account settings. The layout adapts to the screen; the functions do
 not differ.
 
@@ -118,6 +118,10 @@ shown since 2026-10-31 (flutter_widget_from_html_core: drawn as widgets, nothing
 when the user asks, none from the device; a link shows its address before it opens). A forward of an encrypted message carries
 its attachments too: decrypted in memory and put inside the encrypted forward (the SDK's `send_with`, kernoid 0.2.1),
 never written to disk decrypted. OPEN: writing HTML.
+
+Tasks came with 0.10.0 (KPR 0004, 10 to 21): the lists one reaches, tasks with subtasks, due dates, priorities and
+repetitions – of a series the instance to do and the one done last –, reminders while the app is open. OPEN: the tasks
+of encrypted lists; reminders while the app is closed, which need a push of the system (KPR 0007).
 
 ## 5. Files in the operating system
 

@@ -26,6 +26,7 @@ import 'package:kernoid_mail/l10n/mail_text.dart';
 import 'package:kernoid_files/l10n/files_text.dart';
 import 'package:kernoid_contacts/l10n/contacts_text.dart';
 import 'package:kernoid_calendar/l10n/calendar_text.dart';
+import 'package:kernoid_tasks/l10n/tasks_text.dart';
 import 'package:kernoid/main.dart';
 import 'package:kernoid_shell/kernoid_shell.dart';
 import 'package:kernoid_mail/mail.dart';
@@ -303,6 +304,84 @@ void main() {
     await waitFor(tester, find.byKey(const ValueKey('new-contact')));
     await waitGone(tester, inList('Erika Probe $stamp'));
   });
+
+  for (final (name, size) in [('wide', const Size(1280, 800)), ('phone', const Size(390, 844))]) {
+    testWidgets('tasks: a list, a task with a subtask, a series, all deleted – $name', (tester) async {
+      if (server.isEmpty) {
+        markTestSkipped('no KERNOID_TEST_SERVER');
+        return;
+      }
+      tester.view.physicalSize = size * tester.view.devicePixelRatio;
+      addTearDown(tester.view.reset);
+      await signIn(tester, address, password);
+      final nav = find.byKey(const ValueKey('nav-tasks'));
+      if (nav.evaluate().isEmpty) {
+        markTestSkipped('this server offers no tasks');
+        return;
+      }
+      final list = 'Probe ${DateTime.now().millisecondsSinceEpoch % 100000}';
+      await settledTap(tester, nav);
+      final menu = find.byKey(const ValueKey('task-list-menu'));
+      await waitFor(tester, menu);
+      final l = AppLocalizations.of(tester.element(menu)).tasksText;
+
+      // A list of its own, so that the account's tasks are left alone.
+      await settledTap(tester, menu);
+      await settledTap(tester, find.byKey(const ValueKey('new-task-list')));
+      await waitFor(tester, find.byKey(const ValueKey('ask-text')));
+      await fill(tester, 'ask-text', list);
+      await settledTap(tester, find.byKey(const ValueKey('ask-confirm')));
+      await waitFor(tester, find.descendant(of: find.byType(KTopBar), matching: find.text(list)));
+
+      Finder row(String title) => find.ancestor(
+        of: find.text(title),
+        matching: find.byWidgetPredicate((w) => w is KListRow && '${w.key}'.contains('task-')),
+      );
+      Finder part(String title, String key) =>
+          find.descendant(of: row(title), matching: find.byWidgetPredicate((w) => '${w.key}'.contains("'$key-")));
+      Future<void> add(String title) async {
+        await fill(tester, 'add-task', title);
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await waitFor(tester, row(title));
+      }
+
+      await add('Umzug');
+      await settledTap(tester, part('Umzug', 'task-menu'));
+      await settledTap(tester, find.text(l.addSubtask));
+      await add('Packen');
+      await settledTap(tester, find.byKey(const ValueKey('no-subtask')));
+
+      // Every day from today on: ticked off, the next one is to do and this one done.
+      await settledTap(tester, find.byKey(const ValueKey('add-task-details')));
+      await waitFor(tester, find.byKey(const ValueKey('task-title')));
+      await fill(tester, 'task-title', 'Gießen');
+      await settledTap(tester, find.byKey(const ValueKey('task-due-day')));
+      final today = DateTime.now();
+      await settledTap(tester, find.byKey(ValueKey('day-${today.year}-${today.month}-${today.day}')));
+      await settledTap(tester, find.byKey(const ValueKey('task-repeat')));
+      await settledTap(tester, find.text(l.repeatDaily).last);
+      await shoot(tester, '$name-task-form');
+      await settledTap(tester, find.byKey(const ValueKey('save-task')));
+      await waitFor(tester, row('Gießen'));
+      await shoot(tester, '$name-tasks');
+      await settledTap(tester, part('Gießen', 'tick'));
+      await waitFor(tester, find.text(l.doneTasks(1)));
+      await waitFor(tester, find.descendant(of: row('Gießen'), matching: find.textContaining(l.tomorrow)));
+
+      // With the task goes what is open below it.
+      await settledTap(tester, part('Umzug', 'tick'));
+      await waitFor(tester, find.text(l.doneTasks(3)));
+      await settledTap(tester, find.byKey(const ValueKey('done-tasks')));
+      await waitFor(tester, row('Packen'));
+      await shoot(tester, '$name-tasks-done');
+
+      await settledTap(tester, menu);
+      await settledTap(tester, find.byKey(const ValueKey('delete-task-list')));
+      await waitFor(tester, find.text(l.deleteTaskListConfirm(3, list)));
+      await settledTap(tester, find.byKey(const ValueKey('confirm-action')));
+      await waitGone(tester, find.text(list));
+    });
+  }
 
   testWidgets('one event of a series is changed and deleted alone; the month', (tester) async {
     if (server.isEmpty) {
