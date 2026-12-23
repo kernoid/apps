@@ -8,7 +8,7 @@ under **MIT**.
 > passkey, a password or a second factor; kept in the system's key store) or with an app password, mail (mailboxes, messages, reading; writing plain
 > text with Cc and Bcc, replies, forwards and files attached) with end-to-end encryption (the key made here, unlocked with the recovery code; encrypted and signed whenever
 > every recipient has a key), calendars (two weeks as a list of days; events made, changed, deleted and answered),
-> tasks (lists, shared ones too; subtasks, repetitions, reminders while the app is open), contacts (search; made, changed, deleted; writing to one) and files (stores, directories, saving a file) on macOS,
+> tasks (lists, shared ones too; subtasks, repetitions, reminders while the app is open), the inbox of notifications, contacts (search; made, changed, deleted; writing to one) and files (stores, directories, saving a file) on macOS,
 > iOS, Linux, Android and Windows.
 > Nothing to install yet. What the apps will be and how they are built is in [docs/plan.md](docs/plan.md).
 

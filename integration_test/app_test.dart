@@ -383,6 +383,43 @@ void main() {
     });
   }
 
+  for (final (name, size) in [('wide', const Size(1280, 800)), ('phone', const Size(390, 844))]) {
+    testWidgets('the inbox of notices, reached and marked – $name', (tester) async {
+      if (server.isEmpty) {
+        markTestSkipped('no KERNOID_TEST_SERVER');
+        return;
+      }
+      tester.view.physicalSize = size * tester.view.devicePixelRatio;
+      addTearDown(tester.view.reset);
+      await signIn(tester, address, password);
+      if (name == 'phone') await settledTap(tester, find.byKey(const ValueKey('nav-account')));
+      final bell = find.byKey(ValueKey(name == 'phone' ? 'open-notices' : 'nav-notifications'));
+      if (bell.evaluate().isEmpty) {
+        markTestSkipped('this server keeps no notices');
+        return;
+      }
+      await tester.ensureVisible(bell);
+      await settledTap(tester, bell);
+      await waitFor(tester, find.byKey(const ValueKey('mark-all-read')));
+      final marks = find.byWidgetPredicate((w) => w is KIconButton && '${w.key}'.contains("'read-"));
+      final empty = find.text(AppLocalizations.of(tester.element(find.byType(KTopBar).last)).noNotifications);
+      for (var i = 0; i < 100 && marks.evaluate().isEmpty && empty.evaluate().isEmpty; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+        await tester.pump();
+      }
+      await shoot(tester, '$name-notices');
+      if (marks.evaluate().isEmpty) return;
+
+      // Marked the other way, and back.
+      final key = tester.widget<KIconButton>(marks.first).key!;
+      final before = tester.widget<KIconButton>(find.byKey(key)).tooltip;
+      await settledTap(tester, find.byKey(key));
+      await waitFor(tester, find.byWidgetPredicate((w) => w is KIconButton && w.key == key && w.tooltip != before));
+      await settledTap(tester, find.byKey(key));
+      await waitFor(tester, find.byWidgetPredicate((w) => w is KIconButton && w.key == key && w.tooltip == before));
+    });
+  }
+
   testWidgets('one event of a series is changed and deleted alone; the month', (tester) async {
     if (server.isEmpty) {
       markTestSkipped('no KERNOID_TEST_SERVER');

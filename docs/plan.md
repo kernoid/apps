@@ -123,6 +123,9 @@ Tasks came with 0.10.0 (KPR 0004, 10 to 21): the lists one reaches, tasks with s
 repetitions – of a series the instance to do and the one done last –, reminders while the app is open. OPEN: the tasks
 of encrypted lists; reminders while the app is closed, which need a push of the system (KPR 0007).
 
+Notifications came with 0.10.0 (KPR 0019): the inbox behind a bell, opening what a notice is about, the choice by kind.
+OPEN: a push of the system for them (KPR 0007); notices sealed for a program.
+
 ## 5. Files in the operating system
 
 What makes a sync client more than a folder is the **integration into the operating system**: files appear before they

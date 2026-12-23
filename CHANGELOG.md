@@ -20,6 +20,11 @@ and `keystore`, `kernoid-crypt` with `openpgp` and `kernoid-spaces` with `vault`
   another list. What is open comes first, what is done is folded away, what is overdue stands out. Changes made
   elsewhere show by themselves; reminders show while the app is open. Tasks of an end-to-end encrypted list are not
   shown yet: the app says so in its place.
+- **Notifications**, where the server keeps them: the inbox of notices from kernoid and from programs built on it, behind
+  a bell with the number of unread ones – on a phone behind the account. A notice is marked read or unread, deleted, or
+  opened: a reminder leads to its task, others to their page or their link in the browser. On the account page one
+  chooses by kind how else one hears of them – with a login through the browser. Notices sealed for another program are
+  not shown, and the app does not yet notify while it is closed.
 
 ### Changed
 
