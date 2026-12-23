@@ -20,10 +20,11 @@ and `keystore`, `kernoid-crypt` with `openpgp` and `kernoid-spaces` with `vault`
   that, moving to another list. What is open comes first, what is done is folded away, what is overdue stands out.
   Changes made elsewhere show by themselves; reminders show while the app is open.
 - **End-to-end encrypted task lists, calendars and address books:** with the account's key unlocked they are read and
-  changed, and lists made; with it locked the app says so and unlocks. kernoid reads nothing in them: it sends no reminders and no
-  invitations, and what is in them stays there. Encrypted calendars and address books are made in the web app or the
-  terminal app.
+  changed, and lists made; with it locked the app says so and unlocks. kernoid reads nothing in them: it sends no
+  reminders and no invitations, and what is in them stays there. Encrypted calendars and address books are made in the
+  web app or the terminal app.
 - A new contact goes to the address book one chooses.
+- **Calendar, contacts and tasks without a mailbox**, for accounts that have the service `calendars` and no mail.
 - **Mail, calendar, contacts and files show new mail and changes made elsewhere by themselves**, without pulling.
 - **Notifications**, where the server keeps them: the inbox of notices from kernoid and from programs built on it, behind
   a bell with the number of unread ones – on a phone behind the account. A notice is marked read or unread, deleted, or
@@ -39,6 +40,10 @@ and `keystore`, `kernoid-crypt` with `openpgp` and `kernoid-spaces` with `vault`
 - **Every new vault is one on a space.** The button for a new vault is there when kernoid runs its relay and the login
   is through the browser (OpenID Connect); a login with an app password offers none. Vaults of the OpenPGP kind open as
   before and move onto a space from their menu.
+- **A series that moves takes its single changes along** – events and tasks changed, ticked off or removed one by one –,
+  and before a change of the rhythm loses some, the app says how many and asks.
+- Files attached to events and tasks and the pictures of contacts, which the web app shows, are not shown here yet; they
+  stay when the app changes what they belong to.
 - Building on Linux no longer needs `libsecret-1-dev`.
 - `scripts/kit.sh` overrides only the packages of the kit that `pubspec.yaml` names – not the kit's others, like the
   SDK for apps by others, which would come into the build with it.
@@ -47,6 +52,8 @@ and `keystore`, `kernoid-crypt` with `openpgp` and `kernoid-spaces` with `vault`
 
 - **On phones and tablets** the bar on top had to share its height with the system's status bar: on an iPhone hardly
   anything was left of it. Beside the side bar of a tablet, mail and files lay below the status bar.
+- An event made in another time zone moved by the hours between when anything in it was changed.
+- Changing one event of a series again no longer loses what else it had of its own, like a file attached to it.
 - The trail of a folder begins at the left; people in mail have the initials and the colour the web app gives them.
 
 ### Upgrading
