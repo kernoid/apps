@@ -32,7 +32,7 @@ jobs:
 
   # Which Mac `apple` takes: the project's own if it is online, else GitHub's (kernoid/kernoid's scripts/ci-mac.sh, which
   # asks for the runners this repository may use). Only main asks, never a pull request: the own Mac stays as a job
-  # leaves it. "Re-run failed jobs" keeps the first answer; "re-run all jobs" asks again. A release is built on GitHub's.
+  # leaves it. "Re-run failed jobs" keeps the first answer; "re-run all jobs" asks again.
   plan:
     runs-on: ubuntu-latest
     timeout-minutes: 5
