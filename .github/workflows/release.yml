@@ -124,8 +124,7 @@ jobs:
           mkdir -p dist
           case "${{ matrix.platform }}" in
             macos)
-              "$FLUTTER" build macos --release
-              ditto -c -k --keepParent build/macos/Build/Products/Release/kernoid.app "dist/$name.zip"; file="$name.zip" ;;
+              scripts/release-macos.sh "dist/$name.zip"; file="$name.zip" ;;
             windows)
               "$FLUTTER" build windows --release
               (cd build/windows/x64/runner/Release && 7z a -tzip "$GITHUB_WORKSPACE/dist/$name.zip" . >/dev/null); file="$name.zip" ;;

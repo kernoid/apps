@@ -100,6 +100,7 @@ layout and the checks.
 - CI's Apple job and the macOS build of a release run on the project's own Mac if one is online, else on GitHub's (job
   `plan`, with kernoid/kernoid's `scripts/ci-mac.sh`; only for main and tags, never for pull requests). The own Mac stays
   between jobs and is shared: a job keeps to its checkout and `$RUNNER_TEMP`.
+  Nothing released may name its home directory (`scripts/release-macos.sh`).
 - Android in CI builds for arm64 only and without debug info; the runner needs disk space freed first.
 - `integration_test/app_test.dart` runs the app against a real kernoid – how is in its head. Too many failed logins
   lock an address for some minutes (HTTP 429). On macOS the app's sandbox puts screenshots below
