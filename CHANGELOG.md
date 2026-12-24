@@ -5,79 +5,81 @@ What changes from release to release of kernoid's apps. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org) and
 go with kernoid's – the apps 0.2.0 belong to kernoid 0.2.0.
 
-## [0.10.0] – 2026-12-23
+## [0.10.0] – DATE
 
-Belongs to kernoid 0.10.0. The apps had no release 0.9.0: what was prepared for it is part of this one. The app is built
-on kernoid's app kit 0.10.0, whose Rust SDK has fewer crates – the bridge takes `kernoid-client` with its features `sync`
-and `keystore`, `kernoid-crypt` with `openpgp` and `kernoid-spaces` with `vault` (until 0.8 `kernoid-sync`,
-`kernoid-e2e` and `kernoid-vault`) – and speaks HTTP through kernoid's own client (`kernoid-http`) instead of reqwest.
+**A fresh start**, as kernoid 0.10.0 is, which the app belongs to and needs: log in anew, against a kernoid set up anew.
+This section says what the app is and can do, not what changed since the version before.
 
-### Added
+One app for macOS, Windows, Linux and Android; for iOS it is built, but there is nothing to install without a signature.
+The builds are a preview and **not signed** – for testing, not for data that matters. The app is put together from
+kernoid's app kit 0.10.0 and shows the parts its server offers. In English and German, light, dark or as the system,
+laid out for wide windows and for phones.
 
-- **Tasks**, where the server offers them (kernoid 0.10.0): the task lists one reaches, shared ones too – made, renamed
-  and, after a question that says how many tasks go with it, deleted –, tasks added in one line or with notes, due date,
-  priority, reminder and repetition, subtasks, ticking off (of a series one instance; then the next is to do) and undoing
-  that, moving to another list. What is open comes first, what is done is folded away, what is overdue stands out.
-  Changes made elsewhere show by themselves; reminders show while the app is open.
-- **End-to-end encrypted task lists, calendars and address books:** with the account's key unlocked they are read and
-  changed, and lists made; with it locked the app says so and unlocks. kernoid reads nothing in them: it sends no
-  reminders and no invitations, and what is in them stays there. Encrypted calendars and address books are made in the
-  web app or the terminal app.
-- A new contact goes to the address book one chooses.
-- **Calendar, contacts and tasks without a mailbox**, for accounts that have the service `calendars` and no mail.
-  Nobody can be invited from such a calendar; the event says so.
-- Where a hold of the organisation keeps something from being deleted, the app says that, in the person's language.
-- **Mail, calendar, contacts and files show new mail and changes made elsewhere by themselves**, without pulling.
-- **Notifications**, where the server keeps them: the inbox of notices from kernoid and from programs built on it, behind
-  a bell with the number of unread ones – on a phone behind the account. A notice is marked read or unread, deleted, or
-  opened: a reminder leads to its task, others to their page or their link in the browser. On the account page one
-  chooses by kind how else one hears of them – with a login through the browser. Notices sealed for another program are
-  not shown, and the app does not yet notify while it is closed.
+### Login and account
 
-### Changed
+- **Login** with kernoid's login page in the system's browser (OpenID Connect – a passkey, a password or a second factor,
+  as the organisation has it) or with an app password. The login is kept in the system's key store; signing out revokes
+  it, ends the logins made for the file managers and removes copies opened in other apps.
+- **The account page:** appearance, vacation response and the end-to-end key; with a login through the browser also
+  name, picture, the language of kernoid's emails, the address mail comes from, undoing a sending and how long the Trash
+  keeps mail. Password, second factors, passkeys, app passwords and sessions are the web app's, a click away.
 
-- The login is kept in the system's key store by the kit's own code instead of flutter_secure_storage – the Keychain on
-  macOS and iOS, the Credential Manager on Windows, the Secret Service on Linux through kernoid's own D-Bus client, the
-  Android Keystore – and the icons come from the kit's own font (`KIcons`) instead of lucide_icons_flutter.
-- **Every new vault is one on a space.** The button for a new vault is there when kernoid runs its relay and the login
-  is through the browser (OpenID Connect); a login with an app password offers none. Vaults of the OpenPGP kind open as
-  before and move onto a space from their menu.
-- **A series that moves takes its single changes along** – events and tasks changed, ticked off or removed one by one –,
-  and before a change of the rhythm loses some, the app says how many and asks.
-- Files attached to events and tasks and the pictures of contacts, which the web app shows, are not shown here yet; they
+### Mail
+
+- **One's own mailbox and shared ones:** folders as a tree – made, renamed, moved, deleted, emptied –, search, several
+  messages at once. What goes for good is asked about first.
+- **Reading:** HTML mail shown formatted, without anything in it running; images from the internet load only when asked
+  for, and a link shows where it goes. Attachments are saved.
+- **Writing** plain text with Cc, Bcc and files attached; replies and forwards that keep the thread and quote. Leaving a
+  message that is not sent asks first.
+- **End-to-end encryption without setting it up:** the key is made in the app, with a recovery code shown once. A message
+  goes out encrypted and signed whenever every recipient has a key, and the app says so before; if one turns out to have
+  none, it asks. An encrypted message is shown to be from the address it was delivered from; another sender named inside
+  is a warning.
+
+### Calendar, contacts and tasks
+
+- **Calendars** as two weeks of days or as a month: events and series – one event of it or all –, invitations sent and
+  answered. A series that moves takes its single changes along; where a new rhythm loses some, the app says how many
+  and asks.
+- **Contacts** with search and labels, in the address book one chooses.
+- **Tasks:** lists of one's own and shared ones, notes, due dates, priorities, repetitions, subtasks, ticking off and
+  undoing it. Reminders show while the app is open.
+- **End-to-end encrypted** calendars, address books and task lists are read and changed with the account's key unlocked;
+  such task lists are also made here, calendars and address books in the web app or the terminal app. kernoid sends no
+  reminders and no invitations for them.
+- **Without a mailbox**, too: an account that has only the service `calendars` has all of this, but invites nobody.
+
+### Files
+
+- **One's own store, the organisation's drives and what others share:** uploads of files and whole folders with their
+  progress, also by dropping them onto the list; search in names and contents, sharing with people and groups, links for
+  people without an account, versions, moving and copying between stores. What is deleted goes into the trash of its
+  store, also in a folder somebody else shared; from there it goes for good, once confirmed.
+- **A viewer** for text, pictures and PDFs; everything else opens in another app of the system. A file that would run a
+  program is only saved.
+- **Vaults** (KPR 0006), end-to-end encrypted with post-quantum keys: the server sees neither names nor how many files
+  there are. They are shared with people and groups to read, to edit, or to edit and share on. Making one needs kernoid's
+  relay and a login through the browser.
+- **Folders of this computer kept in step** with a store (macOS, Windows, Linux), vaults included: both versions are kept
+  when a file changed on both sides. With an icon in the menu bar or notification area, and started with the computer
+  if one wants.
+- **In the system's file manager:** the Files app and document pickers on Android (tried in an emulator), Explorer on
+  Windows (not yet tried on Windows). Finder and the Files app of iOS need a signed build: not usable yet.
+
+### Notifications
+
+- **The inbox of notices** from kernoid and the programs built on it, behind a bell; a notice opens what it is about. On
+  the account page one chooses by kind how else one hears of them, with a login through the browser.
+- Mail, calendars, contacts, tasks and files show changes made elsewhere by themselves.
+
+### Known gaps
+
+- No notifications and no reminders while the app is closed.
+- Not shown yet: files attached to events and tasks, the pictures of contacts, notices sealed for another program. They
   stay when the app changes what they belong to.
-- **Signing out takes the stores out of Finder, the Files app and Explorer** and ends the logins made for them; copies
-  opened in other apps are removed then, and at the next start.
-- Leaving a message that is not sent yet asks first.
-- Building on Linux no longer needs `libsecret-1-dev`.
-- `scripts/kit.sh` overrides only the packages of the kit that `pubspec.yaml` names – not the kit's others, like the
-  SDK for apps by others, which would come into the build with it.
-
-### Fixed
-
-- **What is deleted in a folder somebody shared goes into the owner's trash** – in the app, in folders kept in step and in
-  the system's file manager, where it was destroyed when that trash did not show. The app asks before anything goes for
-  good; what may not be deleted shows again in Finder and the Files app.
-- **A message goes out as the app showed it:** if it turns out not to be encrypted after all, the app asks first.
-- **An encrypted message is shown to be from the address it was delivered from.** Another sender named inside is a warning.
-- Moving, deleting and emptying in mail concern the mailbox shown; an email that is in others stays there.
-- **Finder and the Files app: a large file on its way no longer holds up everything else** in every store; only files in
-  vaults on spaces still go one after another. (Files in Finder needs a signed build.)
-- A round of folder sync or a file going into or out of a vault no longer keeps mail and calendars waiting; one folder that
-  fails does not keep the others from being synced, and a folder that is gone deletes nothing at kernoid.
-- On desktops a file that would run a program is saved, not opened.
-- Changing a contact keeps labels and values the app does not show; changing an event keeps answers and roles.
-- Days in the calendar begin at midnight across changes of the clock.
-- **On phones and tablets** the bar on top had to share its height with the system's status bar: on an iPhone hardly
-  anything was left of it. Beside the side bar of a tablet, mail and files lay below the status bar.
-- An event made in another time zone moved by the hours between when anything in it was changed.
-- Changing one event of a series again no longer loses what else it had of its own, like a file attached to it.
-- The trail of a folder begins at the left; people in mail have the initials and the colour the web app gives them.
-
-### Upgrading
-
-- **Log in once more after the update:** a login kept by an earlier version (by flutter_secure_storage) is not carried
-  over. Vaults on spaces of the device are opened again with their codes.
+- Writing formatted mail; unlocking the end-to-end key with a passkey.
+- More is in the [plan](docs/plan.md), marked **OPEN**.
 
 ## [0.8.0] – 2026-12-16
 
@@ -310,7 +312,14 @@ Marked `OPEN` in [docs/plan.md](docs/plan.md), among them: files in the system's
 syncing a folder, unlocking with a passkey, one instance of a recurring event on its own, a month view, HTML mail,
 forwarding the attachments of an encrypted message, signed builds and the app stores.
 
-[Unreleased]: https://github.com/kernoid/apps/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/kernoid/apps/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/kernoid/apps/compare/v0.8.0...v0.10.0
+[0.8.0]: https://github.com/kernoid/apps/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/kernoid/apps/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/kernoid/apps/compare/v0.5.1...v0.6.0
+[0.5.1]: https://github.com/kernoid/apps/compare/v0.4.1...v0.5.1
+[0.4.1]: https://github.com/kernoid/apps/compare/v0.4.0...v0.4.1
+[0.4.0]: https://github.com/kernoid/apps/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/kernoid/apps/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/kernoid/apps/compare/v0.2.3...v0.3.0
 [0.2.3]: https://github.com/kernoid/apps/compare/v0.2.2...v0.2.3

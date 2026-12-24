@@ -12,11 +12,12 @@ kernoid is split along one line – **open protocols** – with one shared clien
 
 | Part | Repository | Licence | Content |
 |---|---|---|---|
-| Server | `kernoid/kernoid` | AGPL-3.0-or-later (parts taken over from Stalwart AGPL-3.0-only) | identity, mail, calendars, contacts, files; the web app |
+| Server | `kernoid/kernoid` | AGPL-3.0-or-later | identity, mail, calendars, contacts, files; the web app |
 | Terminal app | `kernoid/kernoid` | AGPL-3.0-or-later | `kernoid-tui`, on the Rust SDK |
-| Rust SDK | `kernoid/kernoid`, Cargo workspaces of their own | **MIT** | `kernoid-client` (the protocols; its feature `sync`: files kept in step, `keystore`: the system's key store), `kernoid-crypt` (feature `openpgp`: end-to-end encryption, KPR 0006), `kernoid-spaces` (feature `vault`: vaults on spaces) – since 0.9.0; before, `kernoid-sync`, `kernoid-e2e` and `kernoid-vault`; in `kit/`, on crates.io |
-| TypeScript SDK | `kernoid/kernoid` (`kit/ts`; until 0.9 `web/sdk`) | MIT | `@kernoid/sdk`, for apps by others and other login pages |
-| Flutter SDK | `kernoid/kernoid` (`kit/flutter/kernoid_sdk`, since 0.10.0) | MIT | for Flutter apps by others, in Dart alone; this app does not use it |
+| Rust SDK | `kernoid/kernoid`, Cargo workspaces of their own | **MIT** | `kernoid-client` (the protocols; its feature `sync`: files kept in step, `keystore`: the system's key store), `kernoid-crypt` (feature `openpgp`: end-to-end encryption, KPR 0006), `kernoid-spaces` (feature `vault`: vaults on spaces); in `kit/`, on crates.io |
+| TypeScript SDK | `kernoid/kernoid` (`kit/ts`) | MIT | `@kernoid/sdk`, for apps by others and other login pages |
+| Flutter SDK | `kernoid/kernoid` (`kit/flutter/kernoid_sdk`) | MIT | for Flutter apps by others, in Dart alone; this app does not use it |
+| App kit | `kernoid/kernoid` (`kit/flutter`, KPR 0008, 18) | MIT | the pages, the look, the strings and the Rust side of this app as Flutter packages |
 | **Apps** | `kernoid/apps` (this one) | **MIT** | one Flutter app for macOS, iOS, Linux, Android and Windows |
 
 - The apps speak JMAP (mail, calendars, tasks, contacts, files with `FileNode`), WebDAV, CalDAV/CardDAV and OIDC – through
@@ -25,8 +26,8 @@ kernoid is split along one line – **open protocols** – with one shared clien
   against the real server in CI. It is a workspace of its own with its own lock file and a `deny.toml` that admits
   permissive licences only, and CI checks that it reaches no server crate. It moves to a repository of its own only if
   kernoid's extensions become a specification of their own.
-- The apps contain **no server code** and depend on the SDK by version from crates.io, not on the server's
-  repository.
+- The apps contain **no server code**. They take the app kit from `kernoid/kernoid` at the tag of the same version, and
+  with it the SDK.
 - Being MIT, the apps can be distributed through **app stores** – on phones and on desktops – which the AGPL is widely
   held not to allow (**OPEN**: review by someone who knows licence law, as for spezado). The terminal app stays
   AGPL; it does not go into stores.
@@ -59,72 +60,43 @@ passwords, devices, language, vacation response – and nothing with an effect b
 
 ## 3. When
 
-The app is built now and released **with the first stable version** (maintainer, 2026-10-30). 1.0 comes once falkOSS
-is incorporated and holds the app stores' developer accounts – publishing in the stores needs that legal entity.
-Until then, in this order:
-
-1. **The Rust SDK** in `kernoid/kernoid`: the protocol layer of the terminal app became `kernoid-client`
-   (`apps/client`), async; the terminal app uses it and is AGPL like the rest of the repository (done 2026-10-30).
-2. **`kernoid-sync`** (`apps/sync`; since 0.9.0 the feature `sync` of `kernoid-client`): local state, changes, conflicts – tested against a real kernoid in CI (first
-   version 2026-10-30; moves as moves, resumed transfers, vaults and the file systems' name rules 2026-11-04, for
-   kernoid's next SDK release – OPEN: content hashes, file ids on Windows, vault contents in pieces).
-3. **This repository:** the Flutter app with mail, calendars and contacts, files inside the app – with end-to-end
-   encryption (section 6) from its first version, not added later.
-4. **System integration** of files (section 5), in the order of section 2.
+The first stable version of the app comes with kernoid's, 1.0 (maintainer, 2026-10-30): once falkOSS is incorporated and
+holds the app stores' developer accounts – publishing in the stores needs that legal entity. Until then every release is
+a preview with unsigned builds. In place are the Rust SDK, the features of the app with end-to-end encryption (section
+6) and the parts of the system integration (section 5), as far as they run without a signature. Next come the open
+points of this plan, in the order of section 2.
 
 ## 4. Layout
 
 ```
 apps/
-├── lib/                 the Flutter app: UI, state, i18n (en, de) – one code base for all five platforms
-├── rust/                one crate, `kernoid_bridge` (MIT), its own lock file
-│   ├── src/api/           the API Dart sees, generated with flutter_rust_bridge, on kernoid-client (and its sync)
-│   ├── src/provider.rs    the core of the file shells: JSON messages through a C boundary (section 5)
-│   └── src/provider/      its JNI functions for Android (`jni.rs`) and the Cloud Files shell for Windows
+├── lib/main.dart        which features the app has
 ├── native/apple/        the File Provider extension (Swift), shared by macOS and iOS
 ├── macos/, ios/         Flutter runners; the `KernoidFileProvider` extension target
 ├── android/             Flutter runner; the DocumentsProvider in Kotlin
 ├── windows/, linux/     Flutter runners
-├── test/, integration_test/
-└── docs/                this plan, later the user documentation
+├── integration_test/    the app against a real kernoid
+├── scripts/             the kit of a checkout, or of a release
+└── docs/                this plan
+
+kernoid/kernoid, kit/flutter/
+├── kernoid_shell/       the frame: login, navigation, account, notifications
+├── kernoid_mail/, kernoid_calendar/, kernoid_contacts/, kernoid_tasks/, kernoid_files/
+├── kernoid_ui/, kernoid_l10n/   the look; the strings (en, de)
+├── kernoid_bridge/      the Rust side: `rust/src/api/`, what Dart sees, generated with flutter_rust_bridge;
+│                        `rust/src/provider.rs`, the core of the file shells (section 5), with `provider/`: JNI for
+│                        Android and the Cloud Files shell for Windows
+└── kernoid_native/      builds that crate for every platform (cargokit, with the exact Rust it names)
 ```
 
 `unsafe_code` only where foreign functions are called: the C boundary, JNI and the calls to Windows.
 
-**The first prototype (2026-10-30)** has a simpler shape: `rust/` is one crate, `kernoid_bridge` – the API Dart sees
-(`src/api/`), on `kernoid-client` – by commit at first, from crates.io since 0.2.0 – (its own JMAP client
-before, which became the SDK's); `rust_builder/` is flutter_rust_bridge's plugin with cargokit, which builds `rust/` for each
-platform (changed to build with the exact Rust of `rust/rust-toolchain.toml`). It signs in with an app password
-and does mail (mailboxes, messages, reading, sending plain text) and files (stores, directories, saving).
-End-to-end encrypted mail came the same day, on `kernoid-e2e` (from crates.io
-since 0.2.0): the key made in the app with a recovery code shown once (and the tenant's copy when its policy asks),
-unlocked with that code and kept in memory only, encrypted mail shown as locked until then, read and its signature
-checked on the device, and sent encrypted and signed whenever every recipient has a key – the compose view says so
-beforehand. Unlocking with a passkey (PRF) and a copy in the system's key store, vaults, encrypted calendars and the native
-shells follow. Signing in with OpenID Connect came the same day: kernoid's login page in the system's browser
-(flutter_web_auth_2 – ASWebAuthenticationSession, Custom Tabs, a loopback listener on desktops), kernoid's built-in
-client of the apps and the scope `urn:kernoid:data`; the access token is renewed while the app runs, and the login is
-kept in the system's key store (the refresh token, rotated and kept again with each renewal) and resumed at start;
-signing out revokes it. Calendars and contacts came on the SDK (2026-10-30): the
-calendars as two weeks of days with recurring events as their instances and all-day events as dates, invitations
-answered from the event, events made, changed and deleted (inviting people by address); contacts with search,
-made, changed and deleted, an email started from an address. On 2026-10-31 followed one instance of a recurring event
-changed or deleted on its own, a month view (the chosen day's events beside or below the grid) and the labels of
-addresses and numbers in the contact form. Writing mail grew the same day: replies, replies to all
-(without the user's own addresses) and forwards – quoted in the user's language, the thread kept, a forward carrying
-its attachments – on the SDK's `reply` (shared with the terminal app), Cc and Bcc, and files of the device attached
-through file_selector – inside the encrypted message when it goes end-to-end encrypted, uploaded otherwise. HTML mail is
-shown since 2026-10-31 (flutter_widget_from_html_core: drawn as widgets, nothing run; images from the internet only
-when the user asks, none from the device; a link shows its address before it opens). A forward of an encrypted message carries
-its attachments too: decrypted in memory and put inside the encrypted forward (the SDK's `send_with`, kernoid 0.2.1),
-never written to disk decrypted. OPEN: writing HTML.
+What the app can do is in the [changelog](../CHANGELOG.md). **OPEN**, besides sections 5 and 6:
 
-Tasks came with 0.10.0 (KPR 0004, 10 to 21): the lists one reaches, tasks with subtasks, due dates, priorities and
-repetitions – of a series the instance to do and the one done last –, reminders while the app is open, encrypted lists. OPEN:
-reminders while the app is closed, which need a push of the system (KPR 0007).
-
-Notifications came with 0.10.0 (KPR 0019): the inbox behind a bell, opening what a notice is about, the choice by kind.
-OPEN: a push of the system for them (KPR 0007); notices sealed for a program.
+- writing HTML mail;
+- files attached to events and tasks, and the pictures of contacts;
+- notifications and reminders of tasks while the app is closed, which need a push of the system (KPR 0019, 8 to 12);
+- notices sealed for a program (KPR 0019).
 
 ## 5. Files in the operating system
 
@@ -146,9 +118,9 @@ that decides – what changed, what to download, what conflicts – is in the SD
                         │                                           │
                flutter_rust_bridge           File Provider (Swift) · DocumentsProvider (Kotlin) · cfapi · Linux
                         │                                           │
-                        └──────────────── rust/ ────────────────────┘
+                        └──────────── kernoid_bridge ───────────────┘
                                            │
-             kernoid-client (+ sync) · kernoid-crypt (openpgp) · kernoid-spaces (vault)   (crates.io, MIT)
+             kernoid-client (+ sync) · kernoid-crypt (openpgp) · kernoid-spaces (vault)   (MIT)
                                            │
                                      JMAP over HTTPS ── kernoid
 ```
@@ -164,21 +136,20 @@ The SDK's `sync` builds on what kernoid offers (KPR 0005):
   `mayWrite`, …) decide what the shell offers.
 - **Local state:** SQLite with the server's id, `blobId` and state per node and the journal state per store.
 
-What blocked the shells (2026-11-04), and where they stand:
+Where the shells stand – paths in `rust/` are those of the kit's `kernoid_bridge`:
 
-- **Swift/Kotlin ↔ Rust:** UniFFI is MPL-2.0 (section 7); a C boundary by hand was chosen instead (2026-11-04). The core
-  of the shells is `rust/src/provider.rs`: JSON messages through two C functions (`kernoid_provider_call`,
+- **Swift/Kotlin ↔ Rust:** a C boundary by hand (section 7). The core of the shells is `rust/src/provider.rs`: JSON messages through two C functions (`kernoid_provider_call`,
   `kernoid_provider_free`) for Swift, JNI for Kotlin, a plain call for Rust – stores, items, changes since an anchor,
   content into a file, items made, changed, moved and deleted.
 - **Apple:** a File Provider extension runs only in an app signed by a development team, with an app group and a
   keychain group the app and the extension share. The builds are unsigned; falkOSS's team comes with its founding.
   **Built (2026-11-04), not yet run:** `native/apple/` – an `NSFileProviderReplicatedExtension` (`FileProvider/`), the
-  same Swift for macOS and iOS, as the target `KernoidFileProvider` in both runners, linking `rust/` as a static
+  same Swift for macOS and iOS, as the target `KernoidFileProvider` in both runners, linking the bridge's crate as a static
   library (`build-rust.sh`, a build phase). One domain per store (its identifier the store's id); the top of a store
   is the root container, its Trash the trash container. The working set is the whole store: changes come from
   `FileNode/changes` with kernoid's state as the anchor (too old: the system enumerates again). Deleting outside the
   Trash moves into kernoid's Trash, as the SDK's `sync` does – in somebody else's store into the owner's, seen or not;
-  deleting in the Trash destroys. The app turns it on in the account ("Files in Finder", `lib/app/file_provider.dart`,
+  deleting in the Trash destroys. The app turns it on in the account ("Files in Finder", `kernoid_files`' `file_provider.dart`,
   the channel `dev.kernoid.kernoid/fileprovider`): it signs in once more in the browser and hands that login to the
   extension through the shared keychain – never its own, since kernoid rotates refresh tokens. The system may run the
   extension of each domain in a process of its own, so the extension's calls hold a lock in the app group's container
@@ -187,40 +158,38 @@ What blocked the shells (2026-11-04), and where they stand:
   changed or the access token expired.
   The groups need a team: `Signing.xcconfig` (`KERNOID_SIGNED`) picks the entitlements with or without them, and
   unsigned builds – CI's – take those without.
-  **OPEN**: running and testing it with a team (a maintainer's personal one until falkOSS's); vaults (shown locked –
-  their key from a `device:` copy in the keychain group, section 6); files in vaults on spaces still go one after
-  another under the lock, as the device's store of vaults is written by one process at a time; changes from the server
-  reach the system only when it asks or the app signals (after its own file list loads) – push to the extension;
-  progress and cancelling of transfers; the extension's memory limit on iOS; a domain per store of one account only
-  (several accounts); the name of the trash container (English only); whether the system really runs the domains in
-  processes of their own.
+  **OPEN**: running and testing it with a team (a maintainer's personal one until falkOSS's), vaults on spaces with it;
+  files in vaults on spaces still go one after another under the lock, as the device's store of vaults is written by one
+  process at a time; changes from the server reach the system only when it asks or the app signals (after its own file
+  list loads) – push to the extension; progress and cancelling of transfers; the extension's memory limit on iOS; a
+  domain per store of one account only (several accounts); the name of the trash container (English only); whether the
+  system really runs the domains in processes of their own.
 - **Besides the shells:** a folder kept in step by the app itself, on every desktop (Linux's row above) – the SDK's `sync`
   in the app's process through the bridge, a round every few minutes and on demand, a folder chosen per store in the
-  account (`lib/app/sync_folders.dart`, begun 2026-11-04). On macOS the sandbox gives `files.user-selected.read-write`
+  account (`kernoid_files`' `sync_folders.dart`). On macOS the sandbox gives `files.user-selected.read-write`
   and a security-scoped bookmark keeps the folder across starts; **OPEN**: whether a bookmark of an ad-hoc signed build
   survives an update. Rounds follow kernoid's pushes and changes in the folder; a tray icon and start at login keep it
-  going without the window (built 2026-11-04).
+  going without the window.
 
-**Android, built (2026-11-04):** the DocumentsProvider needs neither a signing team nor UniFFI – it runs in the app's
-own process and reaches the core (`rust/src/provider.rs`) through two JNI functions written with the jni crate
+**Android, built (2026-11-04):** the DocumentsProvider needs no signing team – it runs in the app's own process and
+reaches the core (`rust/src/provider.rs`) through two JNI functions written with the jni crate
 (`rust/src/provider/jni.rs`, MIT OR Apache-2.0, already a dependency of the HTTP client on Android).
 `KernoidDocumentsProvider` (Kotlin) shows one root per store, lists, opens (content fetched into the cache; written
-content uploaded when the file is closed), creates, renames, moves within a store and deletes into the store's Trash;
-vault items are listed as locked. It has a login of its own: the account page signs in once more with OpenID Connect
-and hands that login over (`lib/app/documents_provider.dart`); the provider keeps it encrypted with a key of the
-Android Keystore and keeps every renewal the core reports. The same JNI boundary hands the JVM to
+content uploaded when the file is closed), creates, renames, moves within a store and deletes into the store's Trash; a
+vault it cannot open is listed as locked. It has a login of its own: the account page signs in once more with OpenID
+Connect and hands that login over (`kernoid_files`' `documents_provider.dart`); the provider keeps it encrypted with a
+key of the Android Keystore and keeps every renewal the core reports. The same JNI boundary hands the JVM to
 rustls-platform-verifier, which the SDK checks certificates with on Android – needed by the app itself too; its Kotlin
 part comes from the rustls project's Maven repository on GitHub. **Run 2026-11-13** in an emulator (Android Automotive
-15, the only complete image at hand – no Files app there, so through the system's document picker): the app logs in
-(app password and OpenID Connect, kept across a restart), verifies certificates, and the provider lists, opens,
-writes, renames, moves and deletes into the Trash; files lacked rights until the core gave them their directory's.
-**OPEN**: a phone image or device and the real Files app; the system's browser in the OpenID Connect login; changes
-made elsewhere reach the Files app only when it asks again (no `changes` rounds or push yet); a file whose upload
-fails on close is dropped, not kept for another try; moving between stores; search (`FLAG_SUPPORTS_SEARCH`), recent
-files, thumbnails; a renewal in flight while the idle session closes (after a minute) is lost with it and ends the
-login.
+15, the only complete image at hand – no Files app there, so through the system's document picker): the app logs in (app
+password and OpenID Connect, kept across a restart), verifies certificates, and the provider lists, opens, writes,
+renames, moves and deletes into the Trash; files lacked rights until the core gave them their directory's. **OPEN**: a
+phone image or device and the real Files app; the system's browser in the OpenID Connect login; changes made elsewhere
+reach the Files app only when it asks again (no `changes` rounds or push yet); a file whose upload fails on close is
+dropped, not kept for another try; moving between stores; search (`FLAG_SUPPORTS_SEARCH`), recent files, thumbnails; a
+renewal in flight while the idle session closes (after a minute) is lost with it and ends the login.
 
-**Windows (built 2026-11-04, not yet run on Windows):** the Cloud Files shell is Rust in the app's crate
+**Windows (built 2026-11-04, not yet run on Windows):** the Cloud Files shell is Rust in the bridge's crate
 (`rust/src/provider/cloud_files.rs`, the calls to Windows in `cloud_files/system.rs` with the `windows` crate) and a
 client of the shells' core (`rust/src/provider.rs`) like the others. In the account, “Files in Explorer” makes a login
 of its own with kernoid's login page – never the app's, as two holders would end it at the next renewal – which the
@@ -230,7 +199,7 @@ shell keeps in the app's support directory, protected with DPAPI, together with 
   namespace placed by the shell – no FETCH_PLACEHOLDERS), connected while the app is open (`CfConnectSyncRoot`).
 - **Placeholders:** a round every minute asks for `changes` since the anchor (all of a store when it is new or the
   anchor too old) and makes, renames, moves, updates or removes placeholders (`CfCreatePlaceholders`,
-  `CfUpdatePlaceholder` with dehydration when the content changed at kernoid and not here). Vault items, the Trash
+  `CfUpdatePlaceholder` with dehydration when the content changed at kernoid and not here). Locked vaults, the Trash
   and names Windows refuses are not shown.
 - **Content:** FETCH_DATA fetches the item through the core into a temporary file and hands it over in pieces of 4 MiB
   (`CfExecute`, TRANSFER_DATA), with progress.
@@ -259,8 +228,8 @@ to the next device, remember to encrypt – the apps do **by themselves**, becau
 (`https://kernoid.dev/jmap/openpgp`). In the apps end-to-end encryption has no switch: they understand it. The
 settings of KPR 0006 exist for other software.
 
-**One implementation:** `kernoid-crypt`'s `openpgp` (MIT, rpgp; until 0.8 the crate `kernoid-e2e`), the same library the web app uses as WebAssembly and the terminal
-app as a library – here through `rust/bridge` for Dart and the C boundary of `rust/src/provider.rs` for the native shells. Secret keys stay in Rust
+**One implementation:** `kernoid-crypt`'s `openpgp` (MIT, rpgp), the same library the web app uses as WebAssembly and the terminal
+app as a library – here through `kernoid_bridge` for Dart and the C boundary of `rust/src/provider.rs` for the native shells. Secret keys stay in Rust
 memory; Dart sees fingerprints, never key material.
 
 | What | In the apps |
@@ -271,7 +240,7 @@ memory; Dart sees fingerprints, never key material.
 | **Mail, sending** | encrypted and signed automatically when every recipient has a key (`OpenPgpKey/lookup`, WKD for others); drafts and Sent encrypted to the sender; the compose view shows before sending whether a message goes end-to-end encrypted |
 | **Mail, reading** | lists from `kernoid:encryptedSummary`, messages decrypted on the device with header protection (RFC 9788); signatures shown as verified or not |
 | **Search** | over what the device has decrypted, in a local index that is itself encrypted at rest (**OPEN**: how – KPR 0006, 5.4) |
-| **Vaults** | the File Provider extensions, the DocumentsProvider and the Windows and Linux providers decrypt names and content themselves, so vault files open in any program on the device; they reach the key through the platform's key store (on Apple a keychain group shared by app and extensions). Sharing a vault encrypts its key to the new member's key – the apps do it when they see a waiting grant |
+| **Vaults** | the File Provider extensions, the DocumentsProvider and the Windows and Linux providers decrypt names and content themselves, so vault files open in any program on the device; each is a device of its own, handed what it needs with its login (on Apple through the app group, which needs the signing team). Every new vault is one on a space of kernoid's relay (KPR 0006, 10); who it is shared with becomes a member of the space |
 | **Encrypted calendars and address books** | decrypted on the device; free/busy and queries by time computed there; invitations to people outside sent by the app (KPR 0006, 7) |
 | **Links** to files in vaults | the file's session key in the URL fragment (KPR 0006, 6) |
 | **Tenant recovery** | when the tenant's policy requires it, the apps store the `tenant` copy (KPR 0006, 8.2). Making the tenant's recovery key and restoring an account's key are administration – the terminal app and the web app, not these apps |
@@ -281,19 +250,18 @@ Builds are made in CI from tagged source; **OPEN**: reproducible builds and publ
 delivers can be checked against the source.
 
 **OPEN**: passkeys with PRF from Flutter – no package known to support it, so likely a native part per platform
-(Apple's AuthenticationServices, Android's Credential Manager; Windows and Linux: which authenticators offer PRF);
-the order in which the vault and calendar parts follow mail.
+(Apple's AuthenticationServices, Android's Credential Manager; Windows and Linux: which authenticators offer PRF).
 
 ## 7. Building blocks
 
 | Block | Choice | Licence | Note |
 |---|---|---|---|
-| UI | Flutter 3.50, Dart 3.14, its `widgets` layer only – no Material, no Cupertino (decided 2026-11-13); kernoid's own widgets in `lib/ui/` | BSD-3-Clause | one code base for five platforms, accessibility on all of them; the look is the web app's on every platform |
+| UI | Flutter 3.50, Dart 3.14, its `widgets` layer only – no Material, no Cupertino (decided 2026-11-13); kernoid's own widgets in `kernoid_ui` | BSD-3-Clause | one code base for five platforms, accessibility on all of them; the look is the web app's on every platform |
 | Dart ↔ Rust | flutter_rust_bridge 2.13 | MIT | async and streams in both directions |
 | Swift/Kotlin ↔ Rust | a C boundary by hand: JSON through two C functions (`rust/src/provider.rs`), JNI for Kotlin | MIT | chosen 2026-11-04 instead of UniFFI 0.32 (MPL-2.0, file-level copyleft) |
 | Kotlin ↔ Rust (built) | JSON messages over JNI, jni 0.22.4 | MIT OR Apache-2.0 | the core of the shells (`rust/src/provider.rs`); jni came already with the HTTP client on Android |
-| Certificates on Android | rustls-platform-verifier 0.7.1 and its Kotlin part 0.2.0 (the rustls project's Maven repository on GitHub) | MIT OR Apache-2.0 | the verifier of the SDK's HTTP client; the JVM is handed to it at start, the Kotlin part's version checked against `rust/Cargo.lock` |
-| Async runtime, HTTP | tokio, and kernoid's own HTTP/1.1 client `kernoid-http` (until 0.9 reqwest) with rustls (AWS-LC, post-quantum key exchange preferred) – through kernoid's SDK | MIT/Apache-2.0, ISC | async – the engine waits on many transfers and push at once |
+| Certificates on Android | rustls-platform-verifier 0.7.1 and its Kotlin part 0.2.0 (the rustls project's Maven repository on GitHub) | MIT OR Apache-2.0 | the verifier of the SDK's HTTP client; the JVM is handed to it at start, the Kotlin part's version checked against the bridge's `rust/Cargo.lock` |
+| Async runtime, HTTP | tokio, and kernoid's own HTTP/1.1 client `kernoid-http` with rustls (AWS-LC, post-quantum key exchange preferred) – through kernoid's SDK | MIT/Apache-2.0, ISC | async – the engine waits on many transfers and push at once |
 | Local state | SQLite | public domain | one file on every system |
 | Sign-in | OIDC with PKCE as a public client; tokens in the system's keychain | – | as KPR 0023, 1 describes for kernoid's apps |
 | Viewing files | pdfrx_engine 0.7 with pdfium_flutter 0.4 (PDFium, prebuilt and fetched at build time with its hash), the pages drawn by the app itself – pdfrx's viewer brings Material; text and pictures by Flutter | MIT; PDFium BSD-3-Clause/Apache-2.0 | audio and video go to another app of the system (decided 2026-11-04): no player on all five systems without LGPL libraries; share_plus 13.3 (BSD-3-Clause) for the share sheet on phones |
