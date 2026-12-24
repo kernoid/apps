@@ -392,83 +392,92 @@ packages:
     dependency: "direct dev"
     description:
       path: "kit/flutter/kernoid_bridge"
-      ref: "v0.9.0"
-      resolved-ref: "1d69d197896aff0c3f784ca8d10e327445ff5357"
+      ref: "v0.10.0"
+      resolved-ref: ba54e7dcc14a7898ca1f7aebdd33c0f62e4e6b02
       url: "https://github.com/kernoid/kernoid"
     source: git
-    version: "0.9.0"
+    version: "0.10.0"
   kernoid_calendar:
     dependency: "direct main"
     description:
       path: "kit/flutter/kernoid_calendar"
-      ref: "v0.9.0"
-      resolved-ref: "1d69d197896aff0c3f784ca8d10e327445ff5357"
+      ref: "v0.10.0"
+      resolved-ref: ba54e7dcc14a7898ca1f7aebdd33c0f62e4e6b02
       url: "https://github.com/kernoid/kernoid"
     source: git
-    version: "0.9.0"
+    version: "0.10.0"
   kernoid_contacts:
     dependency: "direct main"
     description:
       path: "kit/flutter/kernoid_contacts"
-      ref: "v0.9.0"
-      resolved-ref: "1d69d197896aff0c3f784ca8d10e327445ff5357"
+      ref: "v0.10.0"
+      resolved-ref: ba54e7dcc14a7898ca1f7aebdd33c0f62e4e6b02
       url: "https://github.com/kernoid/kernoid"
     source: git
-    version: "0.9.0"
+    version: "0.10.0"
   kernoid_files:
     dependency: "direct main"
     description:
       path: "kit/flutter/kernoid_files"
-      ref: "v0.9.0"
-      resolved-ref: "1d69d197896aff0c3f784ca8d10e327445ff5357"
+      ref: "v0.10.0"
+      resolved-ref: ba54e7dcc14a7898ca1f7aebdd33c0f62e4e6b02
       url: "https://github.com/kernoid/kernoid"
     source: git
-    version: "0.9.0"
+    version: "0.10.0"
   kernoid_l10n:
     dependency: "direct dev"
     description:
       path: "kit/flutter/kernoid_l10n"
-      ref: "v0.9.0"
-      resolved-ref: "1d69d197896aff0c3f784ca8d10e327445ff5357"
+      ref: "v0.10.0"
+      resolved-ref: ba54e7dcc14a7898ca1f7aebdd33c0f62e4e6b02
       url: "https://github.com/kernoid/kernoid"
     source: git
-    version: "0.9.0"
+    version: "0.10.0"
   kernoid_mail:
     dependency: "direct main"
     description:
       path: "kit/flutter/kernoid_mail"
-      ref: "v0.9.0"
-      resolved-ref: "1d69d197896aff0c3f784ca8d10e327445ff5357"
+      ref: "v0.10.0"
+      resolved-ref: ba54e7dcc14a7898ca1f7aebdd33c0f62e4e6b02
       url: "https://github.com/kernoid/kernoid"
     source: git
-    version: "0.9.0"
+    version: "0.10.0"
   kernoid_native:
     dependency: "direct main"
     description:
       path: "kit/flutter/kernoid_native"
-      ref: "v0.9.0"
-      resolved-ref: "1d69d197896aff0c3f784ca8d10e327445ff5357"
+      ref: "v0.10.0"
+      resolved-ref: ba54e7dcc14a7898ca1f7aebdd33c0f62e4e6b02
       url: "https://github.com/kernoid/kernoid"
     source: git
-    version: "0.9.0"
+    version: "0.10.0"
   kernoid_shell:
     dependency: "direct main"
     description:
       path: "kit/flutter/kernoid_shell"
-      ref: "v0.9.0"
-      resolved-ref: "1d69d197896aff0c3f784ca8d10e327445ff5357"
+      ref: "v0.10.0"
+      resolved-ref: ba54e7dcc14a7898ca1f7aebdd33c0f62e4e6b02
       url: "https://github.com/kernoid/kernoid"
     source: git
-    version: "0.9.0"
+    version: "0.10.0"
+  kernoid_tasks:
+    dependency: "direct main"
+    description:
+      path: "kit/flutter/kernoid_tasks"
+      ref: "v0.10.0"
+      resolved-ref: ba54e7dcc14a7898ca1f7aebdd33c0f62e4e6b02
+      url: "https://github.com/kernoid/kernoid"
+    source: git
+    version: "0.10.0"
   kernoid_ui:
     dependency: "direct dev"
     description:
       path: "kit/flutter/kernoid_ui"
-      ref: "v0.9.0"
-      resolved-ref: "1d69d197896aff0c3f784ca8d10e327445ff5357"
+      ref: "v0.10.0"
+      resolved-ref: ba54e7dcc14a7898ca1f7aebdd33c0f62e4e6b02
       url: "https://github.com/kernoid/kernoid"
     source: git
-    version: "0.9.0"
+    version: "0.10.0"
   leak_tracker:
     dependency: transitive
     description:

@@ -1,6 +1,6 @@
 PODS:
   - FlutterMacOS (1.0.0)
-  - kernoid_native (0.0.1):
+  - kernoid_native (0.10.0):
     - FlutterMacOS
 
 DEPENDENCIES:
@@ -15,8 +15,8 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   FlutterMacOS: c232990155153907050900a2e175c7773903ba4e
-  kernoid_native: 10ed2c2a4860fa974b9d11e207f51643381b7bf1
+  kernoid_native: 7c0bc86000c3396fb7f668129202434ff37eb1b7
 
 PODFILE CHECKSUM: 8911a3a7b4e05efe6064d27aa0559fe9d79b11fe
 
-COCOAPODS: 1.17.0
+COCOAPODS: 1.16.2

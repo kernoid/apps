@@ -5,7 +5,7 @@ What changes from release to release of kernoid's apps. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org) and
 go with kernoid's – the apps 0.2.0 belong to kernoid 0.2.0.
 
-## [0.10.0] – DATE
+## [0.10.0] – 2026-12-24
 
 **A fresh start**, as kernoid 0.10.0 is, which the app belongs to and needs: log in anew, against a kernoid set up anew.
 This section says what the app is and can do, not what changed since the version before.
