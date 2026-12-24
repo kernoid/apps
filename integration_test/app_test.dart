@@ -7,7 +7,8 @@
 //     [--dart-define=KERNOID_TEST_SCREENSHOTS=/a/directory]
 // The account needs mail in its inbox, and files at the top of its store: Notizen.txt, and Roadmap.md in a folder
 // Projekte. The files test also tries a drive "Team" it may change, when there is one, and needs a folder "Von Bob" with
-// Plan.txt that bob@demo.localhost shares for reading; the viewer also tries Bild.png and Handbuch.pdf at the top, when
+// Plan.txt that bob@demo.localhost shares for reading – and deletes in a folder "Gemeinsam" that bob shares with every
+// right, when there is one; the viewer also tries Bild.png and Handbuch.pdf at the top, when
 // there are. Without a server the test does nothing.
 import 'dart:convert';
 import 'dart:io';
@@ -163,7 +164,7 @@ void main() {
       await waitFor(tester, listRows);
       await shoot(tester, '$name-inbox');
 
-      await tester.tap(listRows.first);
+      await tester.tap(openRow);
       await waitFor(tester, find.byKey(const ValueKey('reply')));
       await shoot(tester, '$name-message');
       if (name == 'phone') {
@@ -738,7 +739,7 @@ void main() {
       await signIn(tester, address, password);
       await waitFor(tester, listRows);
       await shoot(tester, 'tour-$name-mail');
-      await tester.tap(listRows.first);
+      await tester.tap(openRow);
       await waitFor(tester, find.byKey(const ValueKey('reply')));
       await shoot(tester, 'tour-$name-message');
       if (name == 'phone') {
@@ -1039,6 +1040,22 @@ void main() {
       await settledTap(tester, find.byKey(const ValueKey('store-Team')));
       await waitFor(tester, find.byKey(const ValueKey('new-folder')));
       await shoot(tester, 'files-drive');
+    }
+
+    // In a folder somebody shares: what is deleted goes into the owner's trash, which does not show here, unasked.
+    await settledTap(tester, find.byKey(const ValueKey('store-bob@demo.localhost')));
+    await waitFor(tester, row('Von Bob'));
+    if (row('Gemeinsam').evaluate().isNotEmpty) {
+      await settledTap(tester, row('Gemeinsam'));
+      await waitFor(tester, find.byKey(const ValueKey('new-folder')));
+      await settledTap(tester, find.byKey(const ValueKey('new-folder')));
+      await ask(folder);
+      await waitFor(tester, row(folder));
+      await menu(folder, 'delete');
+      await waitFor(tester, find.text(l.filesText.inTrashOf(folder, 'bob@demo.localhost')));
+      expect(find.byKey(const ValueKey('confirm-action')), findsNothing);
+      await waitGone(tester, row(folder));
+      await shoot(tester, 'files-shared-deleted');
     }
   });
 
@@ -1472,6 +1489,15 @@ void main() {
     await signIn(tester, address, password);
     final subject = 'Rückfrage ${DateTime.now().millisecondsSinceEpoch % 100000}';
 
+    // Begun and left: asked first.
+    await settledTap(tester, find.byKey(const ValueKey('write')));
+    await waitFor(tester, find.byKey(const ValueKey('subject')));
+    await tester.enterText(find.byKey(const ValueKey('subject')), 'Doch nicht');
+    await settledTap(tester, find.byKey(const ValueKey('back')).last);
+    await waitFor(tester, find.byKey(const ValueKey('confirm-action')));
+    await settledTap(tester, find.byKey(const ValueKey('confirm-action')));
+    await waitGone(tester, find.byKey(const ValueKey('subject')));
+
     // To the account itself, with a copy: Cc and Bcc are shown when asked for.
     await settledTap(tester, find.byKey(const ValueKey('write')));
     await waitFor(tester, find.byKey(const ValueKey('show-cc')));
@@ -1767,6 +1793,15 @@ Future<String> browser(String loginUrl, String address, String password) async {
 /// A text in a list entry – not the same text in a field of a form still open.
 /// Rows of a list – the app's own (KListRow) or Material's.
 final Finder listRows = find.byType(KListRow);
+
+/// The first row that is not encrypted: an email with a lock shows nothing until the key is unlocked.
+final Finder openRow = find
+    .byElementPredicate(
+      (e) =>
+          e.widget is KListRow &&
+          find.descendant(of: find.byWidget(e.widget), matching: find.byIcon(KIcons.lock)).evaluate().isEmpty,
+    )
+    .first;
 
 Finder inList(String text) => find.descendant(of: listRows, matching: find.text(text));
 
