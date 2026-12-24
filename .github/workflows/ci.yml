@@ -30,8 +30,34 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: scripts/release-check.sh --warn
 
+  # Which Mac `apple` takes: the project's own if it is online, else GitHub's (kernoid/kernoid's scripts/ci-mac.sh, which
+  # asks for the runners this repository may use). Only main asks, never a pull request: the own Mac stays as a job
+  # leaves it. "Re-run failed jobs" keeps the first answer; "re-run all jobs" asks again. A release is built on GitHub's.
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mac: ${{ steps.plan.outputs.mac }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kernoid/kernoid
+          ref: ${{ env.KERNOID_REF }}
+          sparse-checkout: scripts
+      - id: plan
+        env:
+          TOKEN: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && secrets.RUNNERS_TOKEN || '' }}
+        run: |
+          mac=$(scripts/ci-mac.sh)
+          echo "mac=$mac" >> "$GITHUB_OUTPUT"
+
   apple:
-    runs-on: macos-latest
+    needs: plan
+    runs-on: ${{ fromJSON(needs.plan.outputs.mac) }}
+    timeout-minutes: 60
+    env:
+      # CocoaPods stops without a UTF-8 locale, and a runner without a terminal may have none.
+      LC_ALL: en_US.UTF-8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Flutter
@@ -45,10 +71,19 @@ jobs:
           path: kernoid
       - name: The kit of that checkout
         run: scripts/kit.sh
+      # What GitHub's Macs bring and our own may lack; once there, it stays.
+      - uses: ./kernoid/.github/actions/rustup
+      - name: CocoaPods and the iOS simulator's platform
+        if: runner.environment == 'self-hosted'
+        run: |
+          command -v pod >/dev/null || brew install cocoapods
+          xcrun simctl list runtimes | grep -q '^iOS' || xcodebuild -downloadPlatform iOS
       - name: Rust toolchain from the bridge's rust-toolchain.toml
         working-directory: kernoid/kit/flutter/kernoid_bridge/rust
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
+        # It also tidies ~/.cargo, which other jobs on our own Mac use.
+        if: runner.environment == 'github-hosted'
         with:
           workspaces: kernoid/kit/flutter/kernoid_bridge/rust
       - run: flutter pub get

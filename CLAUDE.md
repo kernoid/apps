@@ -97,6 +97,9 @@ layout and the checks.
   `*-Signed.entitlements` are taken. The extension cannot run unsigned.
 - An iOS build needs a `libc` new enough for `backtrace` on iOS – do not set it back below the version in the bridge's
   `rust/Cargo.lock`.
+- CI's Apple job runs on the project's own Mac if one is online, else on GitHub's (job `plan`, with kernoid/kernoid's
+  `scripts/ci-mac.sh`; only for main, never for pull requests). The own Mac stays between jobs and is shared: a job keeps
+  to its checkout and `$RUNNER_TEMP`. Releases are built on GitHub's Macs alone.
 - Android in CI builds for arm64 only and without debug info; the runner needs disk space freed first.
 - `integration_test/app_test.dart` runs the app against a real kernoid – how is in its head. Too many failed logins
   lock an address for some minutes (HTTP 429). On macOS the app's sandbox puts screenshots below
