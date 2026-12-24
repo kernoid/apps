@@ -47,3 +47,4 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 pubspec_overrides.yaml
+/pubspec_overrides.yaml.aside-*

@@ -6,7 +6,7 @@ Rules for working in this repository. This file is public: nothing personal goes
 ## What this is
 
 The first-party apps of kernoid – one Flutter app for macOS, iOS, Linux, Android and Windows, with a Rust side. A
-falkOSS project. Since 0.5 the app is put together from **kernoid's app kit** – Flutter packages in kernoid/kernoid
+falkOSS project. The app is put together from **kernoid's app kit** – Flutter packages in kernoid/kernoid
 (`kit/flutter/`, KPR 0008, 18): the frame (`kernoid_shell`), the features (`kernoid_mail`, `kernoid_calendar`,
 `kernoid_tasks`, `kernoid_contacts`, `kernoid_files`), the look (`kernoid_ui`), the strings (`kernoid_l10n`) and the Rust side
 (`kernoid_bridge`). Pages, widgets, strings and the bridge are changed there, with that repository's rules; here are
@@ -43,7 +43,9 @@ layout and the checks.
 - Dependencies exact (`pubspec.lock` checked in) and at least 14 days old; a fix for a security advisory may be
   younger. The kit comes from kernoid/kernoid by git at the release's tag (`pubspec.yaml`, every package also in
   `dependency_overrides`, since the packages name each other by path). Never commit a `pubspec.lock` made with a
-  `pubspec_overrides.yaml` (`scripts/kit.sh`): it names paths.
+  `pubspec_overrides.yaml` (`scripts/kit.sh`): it names paths. The lock for a release is made after kernoid's tag, with
+  `scripts/kit-release.sh X.Y.Z`; `scripts/release-check.sh` says whether pubspec, lock and changelog fit together – CI
+  warns, the release stops.
 - **No Material, no Cupertino** (maintainer, 2026-11-13): the app is built on Flutter's `widgets` layer and the kit's
   `kernoid_ui` alone – pages import `package:kernoid_ui/ui.dart`, never `material_ui`, `cupertino_ui` or `package:flutter/material.dart` and
   `cupertino.dart`. `kernoid_ui` holds the frame (`KApp` on `WidgetsApp`, `KPageRoute`, `KScaffold`, `KToast`), the look

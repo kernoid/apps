@@ -23,6 +23,13 @@ env:
   KERNOID_DIR: ${{ github.workspace }}/kernoid
 
 jobs:
+  # Only a warning: while a release is prepared the kit's tag does not exist yet. The release itself stops at it.
+  release-ready:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: scripts/release-check.sh --warn
+
   apple:
     runs-on: macos-latest
     steps:
