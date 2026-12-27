@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: MIT
-# Release on a version tag (v0.2.0 …): a draft GitHub release with the app for macOS, Windows, Linux (x64, arm64) and
-# Android, each with its SHA-256, and `apps.json` – the feed kernoid's website shows its downloads from. The builds are
-# not signed by a developer account: macOS ad hoc, Android with the runner's throwaway debug key (an update needs the
-# app removed first); iOS installs only signed and is left out. Check the files, then publish the draft. Flutter and
-# Rust as in CI. Nothing is checked again: the tag must be on a commit of main whose CI run passed – the release waits
-# for that run when the commit and the tag were pushed together.
+# A release, from a version tag (v0.2.0 …) on a commit of main. Nothing is checked again: `candidate` waits for main's CI
+# run of the commit – it may be pushed together with the tag – and compares versions, kit and changelog
+# (scripts/release-check.sh). `build` builds the app for macOS, Windows, Linux (x64, arm64) and Android. Then `approve`
+# waits for a maintainer – the environment `release`, the only one with reviewers –, and `announce` makes the release on
+# GitHub: every build with its SHA-256, and `apps.json`, the feed kernoid's website shows its downloads from; before 1.0 a
+# pre-release. Until then the builds are artifacts of the run: look at them, then approve. They are not signed by a
+# developer account: macOS ad hoc, Android with the runner's throwaway debug key (an update needs the app removed first);
+# iOS installs only signed and is left out. Flutter and Rust as in CI.
 name: Release
 
 on:
@@ -12,22 +14,33 @@ on:
     tags: ['v*']
 
 permissions:
-  contents: write
-  actions: read
+  contents: read
 
 env:
   FLUTTER_VERSION: 3.50.0
   GH_TOKEN: ${{ github.token }}
 
 jobs:
-  draft:
+  # What the tag would release. Only reads.
+  candidate:
     runs-on: ubuntu-latest
+    timeout-minutes: 70
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: The tag's version, the kit in pubspec.yaml and its lock, and the changelog's date fit together
         run: scripts/release-check.sh "${GITHUB_REF_NAME#v}"
+      # GitHub makes a missing environment by itself, without reviewers: `approve` would then ask nobody.
+      - name: The environment `release` has a reviewer
+        run: |
+          reviewers=$(gh api "repos/$GITHUB_REPOSITORY/environments/release" \
+            --jq '[.protection_rules[] | select(.type == "required_reviewers") | .reviewers[]] | length') || reviewers=0
+          [ "$reviewers" -gt 0 ] 2>/dev/null \
+            || { echo "::error::the environment release is missing or has no required reviewers (Settings → Environments)"; exit 1; }
       - name: The tag is on main, and main's CI passed for it
         run: |
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
@@ -43,16 +56,10 @@ jobs:
             sleep 60
           done
           echo "::error::main's CI run of $GITHUB_SHA did not finish in an hour"; exit 1
-      - name: Draft release
-        run: |
-          notes=$(awk -v v="${GITHUB_REF_NAME#v}" '$0 ~ "^## \\[" v "\\]" {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md)
-          gh release create "$GITHUB_REF_NAME" --draft --title "kernoid apps $GITHUB_REF_NAME" \
-            --notes "Not signed by a developer account – for testing. How to open the builds: https://kernoid.org/#apps
-          $notes"
 
   # Which Mac `build` takes: the project's own if it is online, else GitHub's (kernoid/kernoid's scripts/ci-mac.sh).
   plan:
-    needs: draft
+    needs: candidate
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -71,7 +78,7 @@ jobs:
           echo "mac=$mac" >> "$GITHUB_OUTPUT"
 
   build:
-    needs: [draft, plan]
+    needs: plan
     strategy:
       fail-fast: false
       matrix:
@@ -107,11 +114,10 @@ jobs:
           path: kernoid
       # What GitHub's machines bring and our own Mac may lack; once there, it stays.
       - uses: ./kernoid/.github/actions/rustup
-      - name: CocoaPods and GitHub's command line
+      - name: CocoaPods
         if: runner.environment == 'self-hosted'
         run: |
           command -v pod >/dev/null || brew install cocoapods
-          command -v gh >/dev/null || brew install gh
           # CocoaPods stops without a UTF-8 locale, and a runner without a terminal may have none.
           echo "LC_ALL=en_US.UTF-8" >> "$GITHUB_ENV"
       - name: Rust toolchain from the bridge's rust-toolchain.toml
@@ -140,23 +146,57 @@ jobs:
           esac
           cd dist
           if command -v sha256sum >/dev/null; then sha256sum "$file" > "$file.sha256"; else shasum -a 256 "$file" > "$file.sha256"; fi
-          gh release upload "$GITHUB_REF_NAME" "$file" "$file.sha256" --clobber
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-${{ matrix.platform }}
+          path: dist/*
+          if-no-files-found: error
 
-  feed:
+  # The one approval of a release, before anything carries its version in public.
+  approve:
     needs: build
     runs-on: ubuntu-latest
+    environment: release
+    permissions: {}
     steps:
+      - run: echo "$GITHUB_REF_NAME becomes a release on GitHub"
+
+  # The release on GitHub, with every build and the feed. One that is there already is left alone, so the job can run
+  # again.
+  announce:
+    needs: approve
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: app-*
+          merge-multiple: true
+          path: dist
       # A line of sha256sum is `<hash>  <name>`, or `<hash> *<name>` on Windows (binary mode).
       - name: apps.json – for kernoid's website, copied there once the release is published
         run: |
-          mkdir dist && cd dist
-          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern '*.sha256'
+          cd dist
           base="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
           jq -n -R --arg v "${GITHUB_REF_NAME#v}" --arg page "https://github.com/$GITHUB_REPOSITORY/releases/tag/$GITHUB_REF_NAME" \
             --arg base "$base" \
             '{version: $v, page: $page, signed: false, files: [inputs | capture("^(?<sha256>[0-9a-f]{64}) [ *](?<name>.+)$") | . + {
                 url: ($base + "/" + .name),
                 platform: (.name | capture("kernoid-[^-]+-(?<p>.+)\\.(zip|tar\\.gz|apk)$").p) }]}' \
-            *.sha256 > apps.json
+            ./*.sha256 > apps.json
           cat apps.json
-          gh release upload "$GITHUB_REF_NAME" apps.json --repo "$GITHUB_REPOSITORY" --clobber
+          jq -e '.files | length == 5' apps.json >/dev/null || { echo "::error::5 builds expected"; ls; exit 1; }
+      - name: The release with its builds
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then echo "$GITHUB_REF_NAME is there already"; exit 0; fi
+          version="${GITHUB_REF_NAME#v}"
+          {
+            echo "Not signed by a developer account – for testing. How to open the builds: https://kernoid.org/#apps"
+            echo
+            awk -v v="$version" '$0 ~ "^## \\[" v "\\]" {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md
+          } > notes.md
+          before=(); case "$version" in 0.*|*-*) before=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" --verify-tag "${before[@]}" --title "kernoid apps $GITHUB_REF_NAME" \
+            --notes-file notes.md dist/*

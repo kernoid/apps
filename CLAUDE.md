@@ -40,6 +40,7 @@ layout and the checks.
 - English in code, docs and commits; commits signed off (`git commit -s`).
 - No personal data in tracked files (names, paths like `/Users/…`, hostnames, keys, passwords).
 - Claims need a source; unverified statements are marked **OPEN**.
+- What does not come from the falkOSS stack has its reason in `dependencies.toml`; the kit's own are in kernoid/kernoid.
 - Dependencies exact (`pubspec.lock` checked in) and at least 14 days old; a fix for a security advisory may be
   younger. The kit comes from kernoid/kernoid by git at the release's tag (`pubspec.yaml`, every package also in
   `dependency_overrides`, since the packages name each other by path). Never commit a `pubspec.lock` made with a
@@ -100,7 +101,9 @@ layout and the checks.
 - CI's Apple job and the macOS build of a release run on the project's own Mac if one is online, else on GitHub's (job
   `plan`, with kernoid/kernoid's `scripts/ci-mac.sh`; only for main and tags, never for pull requests). The own Mac stays
   between jobs and is shared: a job keeps to its checkout and `$RUNNER_TEMP`.
-  Nothing released may name its home directory (`scripts/release-macos.sh`).
+  Nothing released may name its home directory or account (`scripts/release-macos.sh`).
+- A release waits once for a maintainer (the environment `release`), before anything is public: until then the builds are
+  artifacts of the run. The environment must have a reviewer before the first tag; `candidate` checks it.
 - Android in CI builds for arm64 only and without debug info; the runner needs disk space freed first.
 - `integration_test/app_test.dart` runs the app against a real kernoid – how is in its head. Too many failed logins
   lock an address for some minutes (HTTP 429). On macOS the app's sandbox puts screenshots below
