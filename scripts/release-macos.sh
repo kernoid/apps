@@ -4,8 +4,9 @@
 #
 # Rust and Dart write the paths of source files into a program. Releases may be built on the project's own Mac, whose
 # home directory names a person: the app is built in a copy of this checkout outside of it, with the packages and the
-# crates beside it – Swift names the files of the plugins –, and Rust gets another name for it. Not with CFLAGS: OpenSSL
-# writes those into the program. The archive is refused if the home directory or the account is left.
+# crates beside it – Swift names the files of the plugins –, and Rust gets another name for it, through
+# CARGO_ENCODED_RUSTFLAGS: Dart hands a build hook only variables of certain names, and RUSTFLAGS is none of them. Not
+# with CFLAGS: OpenSSL writes those into the program. The archive is refused if the home directory or the account is left.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -19,7 +20,8 @@ cd "$work/app"
 
 export PUB_CACHE="$work/pub"
 export CARGO_HOME="$work/cargo"
-export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=/home"
+unset RUSTFLAGS
+export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$HOME=/home"
 unset CFLAGS CXXFLAGS
 flutter=${FLUTTER:-flutter}
 "$flutter" pub get --enforce-lockfile
