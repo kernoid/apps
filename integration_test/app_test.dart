@@ -9,11 +9,12 @@
 // Projekte. The files test also tries a drive "Team" it may change, when there is one, and needs a folder "Von Bob" with
 // Plan.txt that bob@demo.localhost shares for reading – and deletes in a folder "Gemeinsam" that bob shares with every
 // right, when there is one; the viewer also tries Bild.png and Handbuch.pdf at the top, when
-// there are. Without a server the test does nothing.
+// there are; the PDF's first page has to show something. Without a server the test does nothing.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -111,6 +112,28 @@ Future<void> waitGone(WidgetTester tester, Finder finder, {Duration timeout = co
   throw TestFailure('still there: ${finder.describeMatch(Plurality.many)}');
 }
 
+/// Waits until a PDF's first page is drawn in `viewer`, and fails where it is empty: all of one colour.
+Future<void> pageDrawn(WidgetTester tester, Finder viewer) async {
+  final page = find.descendant(of: viewer, matching: find.byType(RawImage));
+  await waitFor(tester, page);
+  final pixels = (await tester.runAsync(() => tester.widget<RawImage>(page.first).image!.toByteData()))!;
+  final colours = pixels.buffer.asUint32List(pixels.offsetInBytes, pixels.lengthInBytes ~/ 4);
+  if (colours.every((colour) => colour == colours.first)) {
+    await shoot(tester, 'failed-${DateTime.now().millisecondsSinceEpoch}');
+    throw TestFailure('the first page of the PDF is empty');
+  }
+}
+
+/// The licences the app was built with. Flutter reads them by itself, but not in a test (`initLicenses` of its binding).
+Stream<LicenseEntry> builtLicenses() async* {
+  final packed = await rootBundle.load('NOTICES.Z');
+  final all = utf8.decode(gzip.decode(packed.buffer.asUint8List(packed.offsetInBytes, packed.lengthInBytes)));
+  for (final part in all.split('\n${'-' * 80}\n')) {
+    final split = part.indexOf('\n\n');
+    if (split > 0) yield LicenseEntryWithLineBreaks(part.substring(0, split).split('\n'), part.substring(split + 2));
+  }
+}
+
 /// Pictures go to KERNOID_TEST_SCREENSHOTS, or – in the sandbox of macOS, which may not write elsewhere – to
 /// `kernoid-screenshots` in the app's temporary directory.
 Future<void> shoot(WidgetTester tester, String name) async {
@@ -133,7 +156,10 @@ Future<void> shoot(WidgetTester tester, String name) async {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() async => loadKernoid());
+  setUpAll(() async {
+    LicenseRegistry.addLicense(builtLicenses);
+    await loadKernoid();
+  });
 
   for (final (name, size) in [('wide', const Size(1280, 800)), ('phone', const Size(390, 844))]) {
     testWidgets('mail, files and the account – $name', (tester) async {
@@ -1090,8 +1116,12 @@ void main() {
       await settle();
       await settledTap(tester, row(name));
       await waitFor(tester, find.byKey(ValueKey(key)));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 2)));
-      await tester.pump();
+      if (key == 'viewer-pdf') {
+        await pageDrawn(tester, find.byKey(ValueKey(key)));
+      } else {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 2)));
+        await tester.pump();
+      }
       await shoot(tester, key);
       await settledTap(tester, find.byKey(const ValueKey('back')));
       await waitGone(tester, find.byKey(const ValueKey('viewer')));
@@ -1437,6 +1467,34 @@ void main() {
   });
 
   for (final (name, size) in [('wide', Size(1280, 800)), ('phone', Size(390, 844))]) {
+    testWidgets('the licences of what is in the app – $name', (tester) async {
+      if (server.isEmpty) {
+        markTestSkipped('no KERNOID_TEST_SERVER');
+        return;
+      }
+      sized(tester, size);
+      await signIn(tester, address, password);
+      await settledTap(tester, find.byKey(const ValueKey('nav-account')));
+      final licenses = find.byKey(const ValueKey('licenses'));
+      await waitFor(tester, licenses);
+      await tester.ensureVisible(licenses);
+      await settledTap(tester, licenses);
+      // A Dart package's, a crate's, and what a crate brings of others: from Flutter, the bridge and kernoid_ui.
+      for (final package in ['flutter_rust_bridge', 'Foxit fonts (in hayro)', 'hayro', 'IBM Plex', 'rustls']) {
+        final row = find.byKey(ValueKey('licenses-$package'));
+        final list = find.descendant(of: find.byType(LicensesPage), matching: find.byType(Scrollable));
+        await waitFor(tester, list);
+        await tester.scrollUntilVisible(row, 400, scrollable: list.first, maxScrolls: 300);
+        if (package != 'hayro') continue;
+        await shoot(tester, 'licenses-$name');
+        await settledTap(tester, row);
+        await waitFor(tester, find.textContaining('Permission is hereby granted'));
+        await shoot(tester, 'licenses-$name-hayro');
+        await settledTap(tester, find.byKey(const ValueKey('back')).last);
+        await waitGone(tester, find.textContaining('Permission is hereby granted'));
+      }
+    });
+
     testWidgets('the account: the look, the vacation response – $name', (tester) async {
       if (server.isEmpty) {
         markTestSkipped('no KERNOID_TEST_SERVER');
