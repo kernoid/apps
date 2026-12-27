@@ -1731,7 +1731,7 @@ void main() {
     await shoot(tester, 'e2e-sent');
   });
 
-  // Last: window_manager takes over the window, which the tests after it would feel.
+  // Last: closing the window hides it from here on, which the tests after it would feel.
   testWidgets('the icon in the menu bar comes and goes', (tester) async {
     if (!Tray.available) {
       markTestSkipped('not a desktop');
@@ -1783,7 +1783,8 @@ Future<String> browser(String loginUrl, String address, String password) async {
       'POST',
       base.replace(path: '/v1/auth-requests/$request'),
       bearer: session['token'] as String,
-      json: {},
+      // "Continue as …": the answer goes to a program on this machine.
+      json: {'confirmed': true},
     ),
   );
   client.close();
