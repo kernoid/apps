@@ -57,7 +57,8 @@ layout and the checks.
   `KRadioRow`, `KToggleRow`, `KChip`, `KSpinner`, `KProgressBar`, `KTooltip`, `KRefresh`, `KTappable`, …). Icons are
   Lucide's, as `kernoid_ui`'s own font (`KIcons`, only those used – a new one through the kit's
   `kernoid_ui/tool/icons.py`), text IBM Plex. Something new that is seen goes into `kernoid_ui`. A dependency that
-  brings Material is replaced (PDFs: `pdfrx_engine` instead of `pdfrx`).
+  brings Material is replaced. The licences of what others made are the kit's page, `LicensesPage`, not Flutter's, which is
+  Material.
 - Dart lines up to 120 characters (`analysis_options.yaml`), as in the kit.
 
 ## Building – what is not obvious

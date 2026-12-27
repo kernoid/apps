@@ -10,8 +10,15 @@ go with kernoid's – the apps 0.2.0 belong to kernoid 0.2.0.
 The app on kernoid's app kit 0.12; everything the kit brings is in kernoid's changelog. kernoid 0.12 asks "Continue as …" in the
 browser when the app logs in: whoever confirms has started the login in the app themselves.
 
+### Added
+
+- **Licences:** what others made that is in the app, with its licences – on the account page and in the settings.
+
 ### Changed
 
+- **PDFs** are drawn by hayro, in Rust, no longer by PDFium: form fields and annotations without an appearance of their own
+  show, Chinese, Japanese and Korean text without its font comes in the system's, and a file that would take too much
+  memory or time is stopped. What cannot be shown is said above the pages.
 - **HTML mails** are drawn by kernoid's own code: tables with columns as wide as they ask for, the mail's own background, text
   that can be read in the dark. Pictures are loaded over https only.
 - **The login** goes through the login window of kernoid's SDK. On Linux and Windows the window comes to the front again

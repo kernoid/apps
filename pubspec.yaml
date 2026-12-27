@@ -64,8 +64,8 @@ dev_dependencies:
   integration_test:
     sdk: flutter
 
-# The kit's packages, all from the same release – and platform parts of file_selector, parts pdfrx's engine brings and
-# what builds the native code of others, set back to their newest versions at least two weeks old (CLAUDE.md, Rules).
+# The kit's packages, all from the same release – and platform parts of file_selector, set back to their newest versions
+# at least two weeks old (CLAUDE.md, Rules).
 dependency_overrides:
   kernoid_bridge:
     git:
@@ -123,13 +123,8 @@ dependency_overrides:
       url: https://github.com/kernoid/kernoid
       ref: v0.12.0
       path: kit/flutter/kernoid_ui
-  archive: 4.5.2
   file_selector_ios: 0.5.3+6
   file_selector_macos: 0.9.5+1
-  native_toolchain_c: 0.19.6
-  pdfium_dart: 0.4.0
-  pdfium_flutter: 0.4.0
-  posix: 6.5.2
 
 flutter:
   uses-material-design: false
