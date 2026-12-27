@@ -3,20 +3,14 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
-  desktop_drop
-  desktop_webview_window
   file_selector_windows
-  screen_retriever_windows
-  tray_manager
+  kernoid_shell
   url_launcher_windows
   share_plus
-  window_manager
-  window_to_front
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST
   jni
-  kernoid_native
 )
 
 set(PLUGIN_BUNDLED_LIBRARIES)

@@ -105,7 +105,7 @@ jobs:
           if [[ "$RUNNER_OS" == Windows ]]; then echo "FLUTTER=flutter.bat" >> "$GITHUB_ENV"; else echo "FLUTTER=flutter" >> "$GITHUB_ENV"; fi
       - name: Libraries for Linux – GTK
         if: runner.os == 'Linux' && matrix.platform != 'android'
-        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev
+        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
       # The kit of the same release: its bridge names the Rust version.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -114,12 +114,6 @@ jobs:
           path: kernoid
       # What GitHub's machines bring and our own Mac may lack; once there, it stays.
       - uses: ./kernoid/.github/actions/rustup
-      - name: CocoaPods
-        if: runner.environment == 'self-hosted'
-        run: |
-          command -v pod >/dev/null || brew install cocoapods
-          # CocoaPods stops without a UTF-8 locale, and a runner without a terminal may have none.
-          echo "LC_ALL=en_US.UTF-8" >> "$GITHUB_ENV"
       - name: Rust toolchain from the bridge's rust-toolchain.toml
         working-directory: kernoid/kit/flutter/kernoid_bridge/rust
         run: rustup toolchain install

@@ -5,6 +5,27 @@ What changes from release to release of kernoid's apps. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org) and
 go with kernoid's – the apps 0.2.0 belong to kernoid 0.2.0.
 
+## [Unreleased]
+
+The app on kernoid's app kit 0.12; everything the kit brings is in kernoid's changelog. kernoid 0.12 asks "Continue as …" in the
+browser when the app logs in: whoever confirms has started the login in the app themselves.
+
+### Changed
+
+- **HTML mails** are drawn by kernoid's own code: tables with columns as wide as they ask for, the mail's own background, text
+  that can be read in the dark. Pictures are loaded over https only.
+- **The login** goes through the login window of kernoid's SDK. On Linux and Windows the window comes to the front again
+  after it.
+- **The icon in the menu bar** and hiding the window behind it are kernoid's own. On a Linux desktop without a place for
+  icons, closing the window minimises it.
+- **Dropping files** onto the list is kernoid's own on macOS, Windows and Linux; on Android it is gone.
+- **Linux** no longer needs `libayatana-appindicator` and WebKitGTK.
+- **Building:** a build hook of Dart's builds the Rust side; CocoaPods is no longer needed.
+
+### Fixed
+
+- macOS: closing the window while folders are kept in step hides the app and no longer ends it.
+
 ## [0.10.0] – 2026-12-24
 
 **A fresh start**, as kernoid 0.10.0 is, which the app belongs to and needs: log in anew, against a kernoid set up anew.

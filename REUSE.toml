@@ -20,7 +20,7 @@ SPDX-License-Identifier = "CC-BY-4.0"
 [[annotations]]
 path = ["macos/Runner/Assets.xcassets/AppIcon.appiconset/*.png", "ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png",
   "android/app/src/main/res/mipmap-*/ic_launcher.png", "windows/runner/resources/app_icon.ico",
-  # The tray icon: kernoid/brand's png/icon-small/kernoid-icon-small-32.png and web/favicon.ico.
+  # The tray icon: kernoid/brand's png/icon-small/kernoid-icon-small-32.png.
   "assets/tray/*"]
 precedence = "override"
 SPDX-FileCopyrightText = "falkOSS – Falcon Lake Open Source Software gUG (haftungsbeschränkt) i. G."

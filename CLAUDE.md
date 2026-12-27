@@ -57,9 +57,7 @@ layout and the checks.
   `KRadioRow`, `KToggleRow`, `KChip`, `KSpinner`, `KProgressBar`, `KTooltip`, `KRefresh`, `KTappable`, …). Icons are
   Lucide's, as `kernoid_ui`'s own font (`KIcons`, only those used – a new one through the kit's
   `kernoid_ui/tool/icons.py`), text IBM Plex. Something new that is seen goes into `kernoid_ui`. A dependency that
-  brings Material is replaced where it can be (PDFs: `pdfrx_engine` instead of `pdfrx`); what is left –
-  `window_manager` and `flutter_widget_from_html_core` import Flutter's own `material.dart` – is used without its
-  Material widgets (the HTML view's tooltip and loading come from `kernoid_ui`).
+  brings Material is replaced (PDFs: `pdfrx_engine` instead of `pdfrx`).
 - Dart lines up to 120 characters (`analysis_options.yaml`), as in the kit.
 
 ## Building – what is not obvious
@@ -67,20 +65,22 @@ layout and the checks.
 - **Against the kit of a checkout:** `scripts/kit.sh` (kernoid/kernoid beside this checkout, or `KERNOID_DIR`) writes a
   `pubspec_overrides.yaml` with a path for every package `pubspec.yaml` names; CI does it with the checkout of
   `KERNOID_REF`. A change of the kit and of the app go together without a release in between.
-- Rust is pinned in the bridge's `rust/rust-toolchain.toml`; cargokit is told the same version in `rust/cargokit.yaml`, else it
-  builds with whatever toolchain it finds. It runs `rustup run <version> cargo`, and cargo finds `rustc` on `PATH`: a
-  Rust of Homebrew before `~/.cargo/bin` has no targets for iOS or Android, and the build fails with "can't find crate
-  for `core`". Put `~/.cargo/bin` first.
+- The Rust side is built by a build hook of Dart's (`hook/build.dart` of `kernoid_native`), always optimised, with the
+  Rust the bridge's `rust/rust-toolchain.toml` pins, through rustup. Dart hands a hook only some of the environment –
+  `CARGO_…` and `RUSTUP_…`, not `RUSTFLAGS`, `CC` or `CFLAGS`. It builds for arm64 alone on Apple's systems and Android
+  and stops at another processor: `ARCHS` and `EXCLUDED_ARCHS` in the xcconfigs, `--target-platform android-arm64`.
+- No CocoaPods: every plugin is a Swift package. One that is none brings the Podfile back – choose another.
 - The protocols are kernoid's Rust SDK (`kernoid-client`, with `kernoid-crypt`'s feature `openpgp`), which the kit's bridge takes by path in
   kernoid/kernoid; `rust/src/api/` there only translates them for Dart.
-- Signing in with OpenID Connect goes through flutter_web_auth_2: `dev.kernoid.kernoid:/oauth` on Apple's systems and
-  Android (the `CallbackActivity` in `AndroidManifest.xml`), `http://127.0.0.1:<port>/oauth` on desktops. The system's
+- Signing in with OpenID Connect goes through the login window of kernoid's SDK for Flutter (`kernoid_sdk`,
+  `BrowserLogin`): `dev.kernoid.kernoid:/oauth` on Apple's systems and Android – there `kernoid_sdk`'s own manifest
+  declares it for the application id –, `http://127.0.0.1:<port>/oauth` on Linux and Windows. The system's
   browser is out of the integration test's reach; the protocol is tested in kernoid's SDK against a real kernoid.
 - The login is kept in the system's key store by the kit's own code (kernoid_shell's `KeyStore`, no plugin): the
   Keychain on Apple's systems – on macOS the login keychain, as the data protection keychain needs a signing team's
   entitlement – through the bridge (`kernoid_client::keystore`), the Windows Credential Manager and the Secret Service
   on Linux (kernoid's own D-Bus client, nothing to install) the same way, the Android Keystore through kernoid_native's
-  Java (flutter_web_auth_2 needs `libwebkit2gtk-4.1-dev` on Linux). Every renewal rotates the refresh token
+  Java. Every renewal rotates the refresh token
   and is kept again; one used before ends the login at the server.
 - Files are attached through file_selector: the macOS sandbox lets the app read and write what the user picked
   (`com.apple.security.files.user-selected.read-write`) – a folder kept in step is reached again after a restart
@@ -91,9 +91,8 @@ layout and the checks.
   crate as a static library of its own: a build phase runs `native/apple/build-rust.sh` (it finds the package
   `kernoid_bridge` through `.dart_tool/package_config.json`; `cargo rustc --release --crate-type staticlib` for
   `KERNOID_RUST_TARGET` of `FileProvider/FileProvider.xcconfig`, into the project's temporary folder),
-  and the xcconfig links it – without `$(inherited)`, whose pods' `-framework kernoid_bridge` would bind it to
-  cargokit's build for the app. The app and the extension share an app group and a keychain group, which Xcode
-  accepts only with a signing team: builds are unsigned (`KERNOID_SIGNED = NO` in `Signing.xcconfig`) and take the
+  and the xcconfig links it – without `$(inherited)`, as nothing of the app's own libraries belongs into it. The app
+  and the extension share an app group and a keychain group, which Xcode accepts only with a signing team: builds are unsigned (`KERNOID_SIGNED = NO` in `Signing.xcconfig`) and take the
   entitlements without the groups; with a team set `KERNOID_SIGNED = YES` and `DEVELOPMENT_TEAM`, and the
   `*-Signed.entitlements` are taken. The extension cannot run unsigned.
 - An iOS build needs a `libc` new enough for `backtrace` on iOS – do not set it back below the version in the bridge's

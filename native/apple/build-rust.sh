@@ -7,7 +7,7 @@
 #
 # The target comes from KERNOID_RUST_TARGET (FileProvider.xcconfig); the Rust version from the crate's rust-toolchain.toml.
 # Always optimised: the extension runs within a tight memory limit on iOS. Built in the project's temporary folder,
-# apart from cargokit's build of the same crate for the app.
+# apart from the build of the same crate for the app (the build hook of kernoid_native).
 set -eu
 
 : "${KERNOID_RUST_TARGET:?KERNOID_RUST_TARGET is not set}"
@@ -22,7 +22,7 @@ print(os.path.normpath(os.path.join(path, "rust")))
 ' "$config")
 
 # Rust from rustup first – a Rust of Homebrew has no targets for iOS (CLAUDE.md, Building) –, and Xcode's own tools
-# out of the way of the build scripts, as cargokit does (cargokit/build_pod.sh in kernoid_native).
+# out of the way of the build scripts.
 PATH=$(printf '%s' "$PATH" | tr ':' '\n' | grep -v 'Contents/Developer/' | tr '\n' ':')
 export PATH="$HOME/.cargo/bin:${PATH%:}"
 

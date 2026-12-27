@@ -1,8 +1,8 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
 # Puts the app on the kit of a release of kernoid, once kernoid/kernoid has its tag: scripts/kit-release.sh X.Y.Z
-# It moves pubspec_overrides.yaml (scripts/kit.sh) aside, names the tag in pubspec.yaml, makes pubspec.lock and – on a
-# Mac with CocoaPods – both Podfile.lock from it, and checks the result (scripts/release-check.sh). It commits nothing.
+# It moves pubspec_overrides.yaml (scripts/kit.sh) aside, names the tag in pubspec.yaml, makes pubspec.lock from it, and
+# checks the result (scripts/release-check.sh). It commits nothing.
 set -eu
 cd "$(dirname "$0")/.."
 version=${1:-}
@@ -44,14 +44,6 @@ if ! diff "$before" "$after" >/dev/null; then
   diff "$before" "$after" | grep '^[<>]' || true
 fi
 rm "$before" "$after"
-
-if [ "$(uname)" = Darwin ] && command -v pod >/dev/null 2>&1; then
-  flutter build macos --config-only
-  flutter build ios --config-only --no-codesign
-else
-  echo "no CocoaPods here: on a Mac run 'flutter build macos --config-only' and 'flutter build ios --config-only --no-codesign'," \
-    "which bring macos/Podfile.lock and ios/Podfile.lock up to date"
-fi
 
 echo
 git status --short

@@ -86,7 +86,7 @@ kernoid/kernoid, kit/flutter/
 ├── kernoid_bridge/      the Rust side: `rust/src/api/`, what Dart sees, generated with flutter_rust_bridge;
 │                        `rust/src/provider.rs`, the core of the file shells (section 5), with `provider/`: JNI for
 │                        Android and the Cloud Files shell for Windows
-└── kernoid_native/      builds that crate for every platform (cargokit, with the exact Rust it names)
+└── kernoid_native/      builds that crate for every platform (a build hook of Dart's, with the exact Rust it names)
 ```
 
 `unsafe_code` only where foreign functions are called: the C boundary, JNI and the calls to Windows.
@@ -263,11 +263,11 @@ delivers can be checked against the source.
 | Certificates on Android | rustls-platform-verifier 0.7.1 and its Kotlin part 0.2.0 (the rustls project's Maven repository on GitHub) | MIT OR Apache-2.0 | the verifier of the SDK's HTTP client; the JVM is handed to it at start, the Kotlin part's version checked against the bridge's `rust/Cargo.lock` |
 | Async runtime, HTTP | tokio, and kernoid's own HTTP/1.1 client `kernoid-http` with rustls (AWS-LC, post-quantum key exchange preferred) – through kernoid's SDK | MIT/Apache-2.0, ISC | async – the engine waits on many transfers and push at once |
 | Local state | SQLite | public domain | one file on every system |
-| Sign-in | OIDC with PKCE as a public client; tokens in the system's keychain | – | as KPR 0023, 1 describes for kernoid's apps |
+| Sign-in | OIDC with PKCE as a public client, in the login window of kernoid's SDK for Flutter (`kernoid_sdk`); tokens in the system's keychain | – | as KPR 0023, 1 describes for kernoid's apps |
 | Viewing files | pdfrx_engine 0.7 with pdfium_flutter 0.4 (PDFium, prebuilt and fetched at build time with its hash), the pages drawn by the app itself – pdfrx's viewer brings Material; text and pictures by Flutter | MIT; PDFium BSD-3-Clause/Apache-2.0 | audio and video go to another app of the system (decided 2026-11-04): no player on all five systems without LGPL libraries; share_plus 13.3 (BSD-3-Clause) for the share sheet on phones |
-| Dropping files | desktop_drop 0.8.4 – 0.9 needs a cross_file that file_selector does not take yet | Apache-2.0; on Linux dbus (MPL-2.0, file-level copyleft, Dart source unchanged) | moving inside the app with Flutter's own drag and drop |
+| Dropping files | the kit's own (`KFileDrop` in `kernoid_shell`) | MIT | moving inside the app with Flutter's own drag and drop |
 | Windows' Cloud Files, DPAPI | `windows` 0.62 (Microsoft), only built for Windows | MIT OR Apache-2.0 | the Explorer shell of section 5 |
-| Tray, start at login | tray_manager 0.5.3 and window_manager 0.5.2 – 0.6 and later build a native library (nativeapi) on every platform; start at login without a package (SMAppService, the registry, XDG Autostart) | MIT; on Linux the system's libayatana-appindicator (LGPL, linked as WebKitGTK is) | decided 2026-11-04 |
+| Tray, start at login | kernoid's own: `kernoid-desktop` over the bridge, the window hidden by `kernoid_shell` (`AppWindow`), start at login without a package (SMAppService, the registry, XDG Autostart) | MIT | on Linux a StatusNotifierItem over D-Bus, nothing to install |
 
 All versions are exact and at least two weeks old when taken, as in kernoid.
 
