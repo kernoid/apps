@@ -45,7 +45,7 @@ layout and the checks.
   younger. The kit comes from kernoid/kernoid by git at the release's tag (`pubspec.yaml`, every package also in
   `dependency_overrides`, since the packages name each other by path). Never commit a `pubspec.lock` made with a
   `pubspec_overrides.yaml` (`scripts/kit.sh`): it names paths. The lock for a release is made after kernoid's tag, with
-  `scripts/kit-release.sh X.Y.Z`; `scripts/release-check.sh` says whether pubspec, lock and changelog fit together – CI
+  `scripts/kit-release.sh X.Y.Z` – a fix of the app alone (0.12.1) stays on the kit of 0.12.0; `scripts/release-check.sh` says whether pubspec, lock and changelog fit together – CI
   warns, the release stops.
 - **No Material, no Cupertino** (maintainer, 2026-11-13): the app is built on Flutter's `widgets` layer and the kit's
   `kernoid_ui` alone – pages import `package:kernoid_ui/ui.dart`, never `material_ui`, `cupertino_ui` or `package:flutter/material.dart` and

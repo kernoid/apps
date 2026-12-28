@@ -3,9 +3,16 @@
 
 What changes from release to release of kernoid's apps. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org) and
-go with kernoid's – the apps 0.2.0 belong to kernoid 0.2.0.
+go with kernoid's – the apps 0.2.x belong to kernoid 0.2.
 
 ## [Unreleased]
+
+## [0.12.1] – 2026-12-28
+
+### Fixed
+
+- The app for Linux on x86-64 starts on Debian 13 and Ubuntu 24.04 again: that of 0.12.0 asks for a newer C library. For
+  the other systems nothing changes. The kit is that of kernoid 0.12.0.
 
 ## [0.12.0] – 2026-12-28
 
@@ -342,7 +349,8 @@ Marked `OPEN` in [docs/plan.md](docs/plan.md), among them: files in the system's
 syncing a folder, unlocking with a passkey, one instance of a recurring event on its own, a month view, HTML mail,
 forwarding the attachments of an encrypted message, signed builds and the app stores.
 
-[Unreleased]: https://github.com/kernoid/apps/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/kernoid/apps/compare/v0.12.1...HEAD
+[0.12.1]: https://github.com/kernoid/apps/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/kernoid/apps/compare/v0.10.0...v0.12.0
 [0.10.0]: https://github.com/kernoid/apps/compare/v0.8.0...v0.10.0
 [0.8.0]: https://github.com/kernoid/apps/compare/v0.7.0...v0.8.0

@@ -63,12 +63,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
+      kit: ${{ steps.kit.outputs.kit }}
       mac: ${{ steps.plan.outputs.mac }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The tag of the kit the app stands on: one for all its packages, as release-check.sh saw to.
+      - id: kit
+        run: |
+          kit=$(sed -nE 's/^      ref: (v[0-9]+\.[0-9]+\.[0-9]+)$/\1/p' pubspec.yaml | sort -u)
+          [[ "$kit" =~ ^v[0-9.]+$ ]] || { echo "::error::pubspec.yaml names no single tag of the kit: $kit"; exit 1; }
+          echo "kit=$kit" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: kernoid/kernoid
-          ref: ${{ github.ref_name }}
+          ref: ${{ steps.kit.outputs.kit }}
           sparse-checkout: scripts
       - id: plan
         env:
@@ -85,7 +93,8 @@ jobs:
         include:
           - { platform: macos, runner: macos-latest }
           - { platform: windows, runner: windows-latest }
-          - { platform: linux-x64, runner: ubuntu-latest }
+          # Not ubuntu-latest: its C library is newer than that of the systems the app is for.
+          - { platform: linux-x64, runner: ubuntu-24.04 }
           - { platform: linux-arm64, runner: ubuntu-24.04-arm }
           - { platform: android, runner: ubuntu-latest }
     runs-on: ${{ matrix.runner == 'macos-latest' && fromJSON(needs.plan.outputs.mac) || matrix.runner }}
@@ -106,11 +115,11 @@ jobs:
       - name: Libraries for Linux – GTK
         if: runner.os == 'Linux' && matrix.platform != 'android'
         run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
-      # The kit of the same release: its bridge names the Rust version.
+      # The kit the app stands on: its bridge names the Rust version.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: kernoid/kernoid
-          ref: ${{ github.ref_name }}
+          ref: ${{ needs.plan.outputs.kit }}
           path: kernoid
       # What GitHub's machines bring and our own Mac may lack; once there, it stays.
       - uses: ./kernoid/.github/actions/rustup
@@ -131,6 +140,10 @@ jobs:
             linux-*)
               "$FLUTTER" build linux --release
               arch=$([ "${{ matrix.platform }}" = linux-x64 ] && echo x64 || echo arm64)
+              # What it needs of the C library is in Debian 13 and Ubuntu 24.04: a newer runner would ask for more.
+              needs=$(grep -rahoE 'GLIBC_2\.[0-9]+' "build/linux/$arch/release/bundle" | sort -Vu | tail -1)
+              [ "$(printf '%s\n' "$needs" GLIBC_2.39 | sort -V | tail -1)" = GLIBC_2.39 ] \
+                || { echo "::error::the app needs $needs"; exit 1; }
               tar -C "build/linux/$arch/release" -czf "dist/$name.tar.gz" --transform "s,^bundle,kernoid-$v," bundle
               file="$name.tar.gz" ;;
             android)

@@ -12,7 +12,7 @@ case "$version" in
 esac
 kernoid=https://github.com/kernoid/kernoid
 have=$(sed -n 's/^version: \([^+[:space:]]*\).*/\1/p' pubspec.yaml)
-[ "$have" = "$version" ] || { echo "pubspec.yaml has the version $have: set it to $version first" >&2; exit 1; }
+[ "${have%.*}" = "${version%.*}" ] || { echo "pubspec.yaml has the version $have: set it to ${version%.*}.x first" >&2; exit 1; }
 # Before anything is changed.
 git ls-remote --exit-code --tags "$kernoid" "refs/tags/v$version" >/dev/null \
   || { echo "$kernoid has no tag v$version yet (or is not reached)" >&2; exit 1; }
