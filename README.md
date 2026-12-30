@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: MIT -->
 # kernoid apps
 
-The **first-party apps** of [kernoid](https://kernoid.dev) – one sovereign core for mail, identity and files – licensed
-under **MIT**.
+The **first-party apps** of [kernoid](https://kernoid.dev) – one core for mail, identity and files, and everything built on
+it – licensed under **MIT**.
 
 > **Status: preview.** Builds for macOS, Windows, Linux and Android are published with every
 > [release](https://github.com/kernoid/apps/releases) – [kernoid.org](https://kernoid.org/#apps) has the downloads and
