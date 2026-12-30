@@ -7,6 +7,11 @@ go with kernoid's – the apps 0.2.x belong to kernoid 0.2.
 
 ## [Unreleased]
 
+## [0.13.0] – 2026-12-30
+
+The app on kernoid's app kit 0.13. In the app itself nothing changes; what is new in kernoid 0.13 – SAML and SCIM – is on
+the server.
+
 ## [0.12.1] – 2026-12-28
 
 ### Fixed
